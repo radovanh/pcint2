@@ -59,9 +59,9 @@ The browser keeps the machine's memory between visits, so the interpreter stays 
 another `.bas` to change the game. A program of your own can be typed in PRO mode (press BASIC
 twice from CAL) or written as a `.bas` file and loaded the same way; end it with `900 CALL &F100`.
 
-| CAVE FLY | STAR LINE | CAVE DRIFT |
-|---|---|---|
-| ![CAVE FLY](images/pc1403-fly.png) | ![STAR LINE](images/pc1403-star.png) | ![CAVE DRIFT](images/pc1403-drift.png) |
+| STAR LINE | CAVE DRIFT |
+|---|---|
+| ![STAR LINE](images/pc1403-star.png) | ![CAVE DRIFT](images/pc1403-drift.png) |
 
 (The pictures are the emulator's LCD, taken while the games ran on its PC-1403H.)
 
