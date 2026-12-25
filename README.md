@@ -1,3 +1,7 @@
+> **This fork** adds ports to the **PC-1261/1262** and the **PC-1403/1403H**: see [PORTS.md](PORTS.md)
+> (English). Everything below is the original README of
+> [woriguchi/pcint2](https://github.com/woriguchi/pcint2).
+
 # PC-インタープリタ2
 
 SHARPのポケコンPC-1245・PC-1250・PC-1251・PC-1255で動く、ゲーム向けのBASIC風言語のインタープリタです。RAMを18KBに増設したPC-1245のための[増設RAM版](#増設ram版)もあります。プログラムはBASICと同じように行番号を付けて入力し、マシン語のインタープリタが高速に実行します。PiO 1986年8月号の「PC-インタープリタ」(Fan_PC-1251氏作)を設計し直し、実行を速くするとともに、ゲーム向けの命令を加えました。

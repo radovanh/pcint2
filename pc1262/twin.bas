@@ -1,0 +1,28 @@
+# title: TWIN CAVE (pcint2-1262, 2 players, both LCD lines)
+# model: 1261,1262
+# norom: basic
+# hex: pcint2.hex
+# pad: dpup=8 dpdown=2 a=Q b=A start=ENTER back=BRK
+# arrows: 8246
+# run: RUN 900
+# help: Two players. Upper ship: Q up, A down. Lower ship: 8 up, 2 down. Both caves scroll together; the first to touch a wall loses
+# New sample for the PC-1261/1262: LEFT$ n,m scrolls both lines, columns 78-EF are line 2.
+1 CLEAR:COS:P=04:O=04:Q=04:R=04:T=40:U=40
+2 GRAD 20,03*P,02*P,02*P:GRAD 98,03*Q,02*Q,02*Q
+3 K=ASC 84:IF K AND 20>00 THEN IF P>01 THEN P=P/02
+4 IF K AND 40>00 THEN IF P<20 THEN P=P*02
+5 IF K AND 02>00 THEN IF Q>01 THEN Q=Q/02
+6 IF K AND 04>00 THEN IF Q<20 THEN Q=Q*02
+7 I=RND 04:IF I=00 THEN IF T>10 THEN T=T/02
+8 IF I=01 THEN IF T<80 THEN T=T*02
+9 I=RND 04:IF I=00 THEN IF U>10 THEN U=U/02
+10 IF I=01 THEN IF U<80 THEN U=U*02
+11 C=T/10-01:N=80-T+C:C=U/10-01:M=80-U+C
+12 LEFT$ N,M:LEFT$ N,M:GRAD 1E,03*O,02*O,02*O:GRAD 96,03*R,02*R,02*R
+13 W=00:GRAD 20,03*P,02*P,02*P:A=W:W=00:GRAD 98,03*Q,02*Q,02*Q:B=W:O=P:R=Q:DMS 01
+14 IF A OR B=00 THEN GOTO 03
+15 SQR:BEEP 40,20:SQR:COS
+16 IF A>00 THEN IF B>00 THEN PRINT "BOTH SHIPS CRASHED":GOTO 18
+17 IF A>00 THEN PRINT "LOWER SHIP WINS":NOT PRINT "UPPER SHIP WINS"
+18 CALL 18:PRINT "DISTANCE ";&Y;&Z:STOP:GOTO 01
+900 "A" CALL &5C00

@@ -1,0 +1,29 @@
+# title: STAR LINE (pcint2-1262, shooter)
+# model: 1261,1262
+# norom: basic
+# hex: pcint2.hex
+# pad: dpup=8 dpdown=2 a=. start=ENTER back=BRK
+# arrows: 8246
+# run: RUN 900
+# help: Up/down (8/2), fire with . (together). Shoot the enemies from the right; 3 reaching the left edge end the game
+# Ported from the PC-1251 sample of pcint2 (https://github.com/woriguchi/pcint2): KEY -> ASC, CALL &5C00.
+10 CLEAR:COS:P=04:L=03:GOSUB 80:I=30:I)=01,02,04,08,10
+12 I=10:I)=57,37,47:I=20:I)=01,04,10
+14 FOR 02:J=I-10:GRAD J),05*I),02*I):I=I+01:NEXT
+20 K=ASC 84:DEG 05,00,00:IF K AND 02>00 THEN IF P>01 THEN P=P/02
+21 IF K AND 04>00 THEN IF P<10 THEN P=P*02
+22 DEG 05,07*P,02*P:IF B=00 THEN IF K AND 01>00 THEN GOSUB 60
+23 IF B>00 THEN GOSUB 62
+24 I=10:FOR 02:GOSUB 40:I=I+01:NEXT:WAIT 07:GOTO 20
+40 J=I+10:E=I):F=J):GRAD E,05*F,02*F:E=E-01:IF E<07 THEN GOTO 50
+41 I)=E:W=00:GRAD E,05*F,02*F:IF W=00 THEN RETURN
+42 GRAD E,05*F,02*F:GRAD B,C,C,C:B=00:DMS 10:BEEP 06,08
+43 I)=57:R=RND 05+30:J)=R):GRAD 57,05*R),02*R):GOTO 80
+50 L=L-01:BEEP 30,10:SQR:SQR:IF L>00 THEN GOTO 43
+52 COS:CALL 02:PRINT "GAME OVER ";&Y;&Z:STOP:END
+60 B=04:C=P*02:BEEP 02,04:RETURN
+62 IF B>04 THEN GRAD B,C,C,C
+63 B=B+03:IF B>55 THEN B=00:RETURN
+64 GRAD B,C,C,C:RETURN
+80 CALL 12:PRINT CHR$ 30+L;" ";&Y;&Z:RETURN
+900 "A" CALL &5C00
