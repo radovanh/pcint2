@@ -53,8 +53,6 @@ same emulator. On a real machine load `pcint2.bin` at &F100, type the program in
 end it with `900 CALL &F100` and run `RUN 900`. The BASIC program must end below F100 (about
 4.3 KB on the PC-1403); no `DIM` arrays. Typed lines are limited to 80 characters.
 
-![CAVE FLY on the PC-1403H in Calc-U-1600 online](images/pc1403-fly.png)
-
 ## Errors and BRK
 
 With the ROM the code was traced in, pcint2 hands errors to BASIC (`ERROR n IN line` with the
