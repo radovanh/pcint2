@@ -127,8 +127,127 @@ uv run python tools/asm61860.py <このリポジトリ>/pc1251/pcint2.asm pcint2
 
 ## English
 
-PC-Interpreter 2 is a fast machine-code interpreter for a BASIC-like game language on the SHARP PC-1245, PC-1250, PC-1251 and PC-1255 pocket computers. It is based on "PC-インタープリタ" by Fan_PC-1251 (PiO magazine, August 1986). It runs assignments and arithmetic about 2 to 3 times as fast as the original, and adds dot scrolling, overlay drawing with hit detection, simultaneous key reading, subroutines and a 6-digit score counter.
+*Full English translation of the Japanese text above.*
 
-The `pc1245x` folder has a version for a PC-1245 whose RAM has been expanded to 18 KB (`MEM` shows 17870). It has all the features and speed of the PC-1251/1255 version on the 16-character display, with room for 16,616 bytes of program. Do not use it on an unexpanded PC-1245: the program would overlap the interpreter and crash.
+### PC-Interpreter 2
 
-The 実行 (Run) links in the table above start each game in the browser. The arrow keys work as 8, 2, 4 and 6 in these games; press Command+K on a Mac or Ctrl+K on Windows to switch them back. Assembly source, hex dumps, binaries and cassette audio (load with `CLOAD M`, then `CLOAD` the game and press `DEF` `A`) are included. The [manual](manual.md) is in Japanese. Released under the [MIT License](LICENSE).
+PC-Interpreter 2 is an interpreter for a BASIC-like game language that runs on the SHARP pocket computers PC-1245, PC-1250, PC-1251 and PC-1255. There is also an [expanded-RAM version](#expanded-ram-version) for a PC-1245 whose RAM has been expanded to 18 KB. Programs are entered with line numbers, just as in BASIC, and a machine-code interpreter runs them quickly. It is a redesign of "PC-インタープリタ" (PC-Interpreter) by Fan_PC-1251, published in PiO magazine, August 1986, made faster and extended with commands for games.
+
+[![Screen of CAVE FLY](videos/fly.gif)](https://sc61box.github.io/?model=1251&load=https://raw.githubusercontent.com/woriguchi/pcint2/main/pc1251/fly.bas&run)
+
+**[Run in the browser](https://sc61box.github.io/?model=1251&load=https://raw.githubusercontent.com/woriguchi/pcint2/main/pc1251/fly.bas&run)** · [Programming manual](manual.md) (Japanese) · [Video with sound](videos/demo.mp4)
+
+The PC-1245 version is 974 bytes, smaller than the 976 bytes of the original, and calculates about twice as fast. On top of that it adds whole-screen scrolling, overlay drawing that does not destroy the background, hit detection, simultaneous key reading, subroutines, score calculation and number display.
+
+![Diagram of scrolling, overlay drawing and hit detection, the commands that make games easier to write, and a comparison of size and speed (text in Japanese)](images/highlights.png)
+
+- Compared with the original PC-Interpreter, assignments and arithmetic are about 2 times as fast on the PC-1245 and PC-1250 and about 3 times as fast on the PC-1251, and a `GOTO` to a distant line is 8 to 13 times as fast
+- Horizontal scrolling in 1-dot steps (`LEFT$`, `RIGHT$`), which the original did not have
+- Overlay drawing and hit detection (`GRAD`)
+- Simultaneous key reading (`KEY`)
+- Subroutines (`GOSUB`, `RETURN`)
+- Display of variable values (`PRINT`) and calculation of 6-digit scores (`DMS`)
+
+### Sample programs
+
+| Game | Model | Controls | Demo | Video | Cassette audio |
+|---|---|---|---|---|---|
+| [CAVE FLY](pc1251/fly.bas) | PC-1251, 1255 | 8 and 2: up and down | [Run](https://sc61box.github.io/?model=1251&load=https://raw.githubusercontent.com/woriguchi/pcint2/main/pc1251/fly.bas&run) | [mp4](videos/fly.mp4) | [wav](pc1251/wav/fly.wav) |
+| [UFO SHOT](pc1251/ufo.bas) | PC-1251, 1255 | 8 and 2: up and down, period: fire | [Run](https://sc61box.github.io/?model=1251&load=https://raw.githubusercontent.com/woriguchi/pcint2/main/pc1251/ufo.bas&run) | [mp4](videos/ufo.mp4) | [wav](pc1251/wav/ufo.wav) |
+| [STAR LINE](pc1251/star.bas) | PC-1251, 1255 | 8 and 2: up and down, period: fire | [Run](https://sc61box.github.io/?model=1251&load=https://raw.githubusercontent.com/woriguchi/pcint2/main/pc1251/star.bas&run) | | [wav](pc1251/wav/star.wav) |
+| [CAVE DRIFT](pc1251/drift.bas) | PC-1251, 1255 | 8 and 2: up and down, 4 and 6: left and right | [Run](https://sc61box.github.io/?model=1251&load=https://raw.githubusercontent.com/woriguchi/pcint2/main/pc1251/drift.bas&run) | | [wav](pc1251/wav/drift.wav) |
+| [JUMP 45](pc1245/jump45.bas) | PC-1245 | 8, 2, 5 and period: jump | [Run](https://sc61box.github.io/?model=1245&load=https://raw.githubusercontent.com/woriguchi/pcint2/main/pc1245/jump45.bas&run) | [mp4](videos/jump45.mp4) | [wav](pc1245/wav/jump45.wav) |
+| [SQUASH 45](pc1245/squash45.bas) | PC-1245 | 8 and 2: move the racket up and down | [Run](https://sc61box.github.io/?model=1245&load=https://raw.githubusercontent.com/woriguchi/pcint2/main/pc1245/squash45.bas&run) | [mp4](videos/squash45.mp4) | [wav](pc1245/wav/squash45.wav) |
+| [STAR LINE 45](pc1245/star45.bas) | PC-1245 | 8 and 2: up and down, period: fire | [Run](https://sc61box.github.io/?model=1245&load=https://raw.githubusercontent.com/woriguchi/pcint2/main/pc1245/star45.bas&run) | | [wav](pc1245/wav/star45.wav) |
+| [CAVE LINE 45](pc1245/cave45.bas) | PC-1245 | 8 and 2: up and down | [Run](https://sc61box.github.io/?model=1245&load=https://raw.githubusercontent.com/woriguchi/pcint2/main/pc1245/cave45.bas&run) | | [wav](pc1245/wav/cave45.wav) |
+| [JUMP 50](pc1250/jump50.bas) | PC-1250 | 8, 2, 5 and period: jump | [Run](https://sc61box.github.io/?model=1250&load=https://raw.githubusercontent.com/woriguchi/pcint2/main/pc1250/jump50.bas&run) | | [wav](pc1250/wav/jump50.wav) |
+| [SQUASH 50](pc1250/squash50.bas) | PC-1250 | 8 and 2: move the racket up and down | [Run](https://sc61box.github.io/?model=1250&load=https://raw.githubusercontent.com/woriguchi/pcint2/main/pc1250/squash50.bas&run) | | [wav](pc1250/wav/squash50.wav) |
+| [CAVE FLY](pc1245x/fly.bas) | PC-1245 (expanded-RAM version) | 8 and 2: up and down | [Run](https://sc61box.github.io/?model=1245x&load=https://raw.githubusercontent.com/woriguchi/pcint2/main/pc1245x/fly.bas&run) | | [wav](pc1245x/wav/fly.wav) |
+| [UFO SHOT](pc1245x/ufo.bas) | PC-1245 (expanded-RAM version) | 8 and 2: up and down, period: fire | [Run](https://sc61box.github.io/?model=1245x&load=https://raw.githubusercontent.com/woriguchi/pcint2/main/pc1245x/ufo.bas&run) | | [wav](pc1245x/wav/ufo.wav) |
+
+The "Run" links start the game right away in [sc61box](https://sc61box.github.io/), the browser version. Any program previously left in sc61box is overwritten.
+
+#### Operating with the arrow keys
+
+When you load a sample program in sc61box, the arrow keys of your computer act as the 8, 2, 4 and 6 keys. You can play with the arrow keys even on a computer without a numeric keypad. The number keys also work.
+
+| Pocket computer key | 8 | 2 | 4 | 6 |
+|---|---|---|---|---|
+| Computer key | ↑ | ↓ | ← | → |
+
+If you want the arrow keys back as the original ↑ ↓ ◀ ▶ (for example, to edit program lines), press `Command`+`K` on a Mac or `Ctrl`+`K` on Windows. Press it again to return to 8, 2, 4 and 6.
+
+For a game of your own, put the line `# arrows: 8246` in the `.bas` file, and the arrow keys become 8, 2, 4 and 6 when it is loaded. In the desktop version of sc61box this works from 0.7.14.
+
+UFO SHOT
+
+![Screen of UFO SHOT](videos/ufo.gif)
+
+JUMP 45
+
+![Screen of JUMP 45](videos/jump45.gif)
+
+SQUASH 45
+
+![Screen of SQUASH 45](videos/squash45.gif)
+
+### Files of pcint2
+
+| | PC-1245 version | PC-1250 version | PC-1251/1255 version | Expanded-RAM version (PC-1245) |
+|---|---|---|---|---|
+| Address range | C202–C5CF | C202–C5CF | C0F3–C5CF | C0EA–C5CF |
+| Size | 974 bytes | 974 bytes | 1,245 bytes | 1,254 bytes |
+| Program size limit | 512 bytes | 464 bytes | 2,241 bytes / 8,385 bytes | 16,616 bytes (18 KB RAM) |
+| Source | [pcint2.asm](pc1245/pcint2.asm) | [pcint2.asm](pc1250/pcint2.asm) | [pcint2.asm](pc1251/pcint2.asm) | [pcint2.asm](pc1245x/pcint2.asm) |
+| Dump listing addresses, code and instructions | [pcint2.hex](pc1245/pcint2.hex) | [pcint2.hex](pc1250/pcint2.hex) | [pcint2.hex](pc1251/pcint2.hex) | [pcint2.hex](pc1245x/pcint2.hex) |
+| Dump of addresses and code only (PGP Memory Dump) | [pcint2.dmp](pc1245/pcint2.dmp) | [pcint2.dmp](pc1250/pcint2.dmp) | [pcint2.dmp](pc1251/pcint2.dmp) | [pcint2.dmp](pc1245x/pcint2.dmp) |
+| Binary | [pcint2.bin](pc1245/pcint2.bin) | [pcint2.bin](pc1250/pcint2.bin) | [pcint2.bin](pc1251/pcint2.bin) | [pcint2.bin](pc1245x/pcint2.bin) |
+| Cassette audio | [pcint2.wav](pc1245/wav/pcint2.wav) | [pcint2.wav](pc1250/wav/pcint2.wav) | [pcint2.wav](pc1251/wav/pcint2.wav) | [pcint2.wav](pc1245x/wav/pcint2.wav) |
+
+The PC-1250 version is the PC-1245 version with the screen widened to 120 columns and 24 characters. The commands available are the same as in the PC-1245 version.
+
+The .hex file is not Intel HEX. The .bin file carries no address information, so give the start address from the top of the table when you load it.
+
+![Diagram comparing features, size and the amount of program that can be written, for the original and each version (text in Japanese)](images/tradeoff.png)
+
+#### Expanded-RAM version
+
+The expanded-RAM version is for a PC-1245 whose RAM has been expanded by 16 KB to 18 KB. If `MEM` displays 17870, you can use it.
+
+- It has the same commands as the PC-1251/1255 version. The 3-digit decimal display of `PRINT`, `CHR$`, `;`, 5 levels of `GOSUB` and `COM$` are features the PC-1245 version does not have.
+- Expressions and commands run at the same speed as in the PC-1251/1255 version.
+- The screen is set up for 80 columns, so a column drawn with `LEFT$` appears at the right edge immediately. A 1-dot scroll takes about 8 ms.
+
+**Do not use it on a PC-1245 without the expansion.** The program and pcint2 would overlap in memory, and the machine would run out of control.
+
+To run it in sc61box, select "PC-1245 (RAM 18KB)" as the model (in the desktop version, from 0.7.15, start it with `--model 1245x`). The "Run" links in the table above select this model automatically.
+
+### How to use
+
+#### sc61box
+
+From [sc61box](https://github.com/woriguchi/sc61box) 0.7.12 on, opening a sample program's .bas also loads the pcint2.hex in the same folder. In the browser version, select the .bas and pcint2.hex together. In RUN mode, press `DEF`, then `A` to start.
+
+#### Cassette audio
+
+In RUN mode, load pcint2 first, then the game.
+
+1. Run `CLOAD M` and play the pcint2.wav for your model. The file name is the same in every version, so check the folder (`pc1245` for the PC-1245, `pc1251` for the PC-1251 and 1255, `pc1250` for the PC-1250, `pc1245x` for the expanded-RAM version).
+2. Run `CLOAD` and play the game's wav.
+3. Press `DEF`, then `A`.
+
+#### Your own games
+
+Load pcint2, and in PRO mode enter the game program with line numbers. In RUN mode, run `CALL &C300` to start. How to write programs is described in the [programming manual](manual.md) (Japanese).
+
+#### Assembling the source
+
+Use the assembler in the sc61box repository. Run this in the sc61box folder:
+
+```sh
+uv run python tools/asm61860.py <this repository>/pc1251/pcint2.asm pcint2.hex
+```
+
+### License
+
+[MIT License](LICENSE)
