@@ -8,7 +8,7 @@ machine-code interpreter runs it much faster than BASIC.
 
 The language is described in full in [MANUAL-1262.md](MANUAL-1262.md); everything there holds
 except the points in this manual (one LCD line, the key groups, the addresses). In short: all
-numbers are two hex digits, variables A-Z hold one byte, the array is `00)`-`85)`, expressions
+numbers are hexadecimal (0-9 may be one digit, `D=-1` is `D=FF`), variables A-Z hold one byte, the array is `00)`-`85)`, expressions
 are evaluated strictly left to right.
 
 ## Contents
@@ -26,7 +26,7 @@ are evaluated strictly left to right.
 
 ## First program
 
-1. Load `pc1403/pcint2.bin` at &F100 (or the `.hex` listing: F100-F7DA, F900-F9E0); in the
+1. Load `pc1403/pcint2.bin` at &F100 (or the `.hex` listing: F100-F7E6, F900-F9E0); in the
    browser see [Calc-U-1600 online](#trying-it-in-the-browser-calc-u-1600-online).
 2. Press BASIC until PRO mode, type the program.
 3. In RUN mode run `CALL &F100`; with a line like line 900 below, `RUN 900` starts it.
@@ -138,7 +138,7 @@ CPU, same buzzer bits): smaller pitch = higher tone, about 4920 Hz at `00` and 5
 
 | Number | Cause |
 |---:|---|
-| 1 | syntax: one-digit number, parenthesis, IF without relation, RETURN without GOSUB |
+| 1 | syntax: parenthesis, IF without relation, RETURN without GOSUB |
 | 2 | division by 0 |
 | 4 | the line of `GOTO`/`GOSUB` does not exist |
 | 5 | GOSUB too deep |
@@ -177,7 +177,7 @@ six runs of LCD RAM, so the samples have no extra `WAIT`.
 
 | Address | Contents |
 |---|---|
-| F100-F7DA | pcint2 (start: `CALL &F100`) |
+| F100-F7E6 | pcint2 (start: `CALL &F100`) |
 | F900-F977 | LCD RAM byte of each column |
 | F980-F9D3 | key table of `INKEY$` |
 | F9E0-F9FF | machine code called by `MEM` (an `RTN` is there; keep J=1, return with RTN) |

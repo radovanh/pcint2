@@ -2,7 +2,7 @@
 # model: 1261,1262
 # Port of pcint2 (https://github.com/woriguchi/pcint2, MIT, (c) 2026 origuchi) to the PC-1261/1262.
 ; Assemble with sc61box's assembler:  python tools/asm61860.py pcint2.asm pcint2.hex
-; Code 5C00-62E0, key table 6300, start with CALL &5C00. MEM code at 63C0. Data page 6400-64FA (see DATA).
+; Code 5C00-62EC, key table 6300, start with CALL &5C00. MEM code at 63C0. Data page 6400-64FA (see DATA).
 ; Numbers in operands are DECIMAL unless written with &.
 ;
 ; What differs from the PC-1251 version (see ../MANUAL-1262.md for the full list):
@@ -528,11 +528,11 @@ SECOND: SBIA &30
       JRC  LOW
       SBIA &11
       CPIA 6
-      JRNC OPER
+      JRNC ONE
       ADIA 10
 LOW:  ADM
       IXL
-      CPIA &29
+NTEST: CPIA &29
       LDM
       JRZ  AX
       RTN
@@ -546,7 +546,20 @@ AX1:  LIDP ARR
       RTN
 OPER: JP   ERR1
 
-SPEC: CPIA &F6
+; One digit: move it to the low nibble of TMP; the character after it is still at DP
+ONE:  LDM
+      SWP
+      EXAM
+      LDD
+      JR   NTEST
+
+; A "-" where an operand starts gives 0 without reading on, so the subtraction follows
+NEG:  CLRA
+      RTN
+
+SPEC: CPIA &FD
+      JRZ  NEG
+      CPIA &F6
       JRZ  OPND
       CPIA &F2
       JRNZ OPER

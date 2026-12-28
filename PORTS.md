@@ -4,7 +4,7 @@ This fork of **PC-Interpreter 2** ([woriguchi/pcint2](https://github.com/woriguc
 origuchi) adds ports to SHARP pocket computers beyond the original PC-1245, PC-1250, PC-1251 and
 PC-1255. The original versions, their manual ([manual.md](manual.md), Japanese) and the
 [README](README.md) are unchanged. pcint2 is a
-fast machine-code interpreter for a small BASIC-like game language: two-digit hex numbers,
+fast machine-code interpreter for a small BASIC-like game language: hex numbers,
 variables A-Z, an array, overlay drawing with hit detection, scrolling and reading several keys
 at once. Each port keeps the language; the differences are the screen, the key groups and the
 addresses.
@@ -83,5 +83,6 @@ random-key run of every sample.
 [MIT](LICENSE), as the original pcint2. pcint2 and the sample games (c) 2026 origuchi; the ports
 (c) 2026 Radovan Hrebicek.
 
-The ports were made from upstream's PC-1251 version of 2026-12-25. Its PC-1251 code has not
-changed since 6063c61; later upstream commits only added the expanded-RAM PC-1245 build to it.
+The ports were made from upstream's PC-1251 version of 2026-12-25. One-digit
+numbers and the leading minus were added from upstream's 347009d (2026-12-28); the original
+versions in this fork do not have them yet.

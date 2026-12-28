@@ -2,7 +2,7 @@
 # model: 1261,1262
 # Port of pcint2 (https://github.com/woriguchi/pcint2, MIT, (c) 2026 origuchi) to the PC-1261/1262.
 ; Assemble with sc61box's assembler:  python tools/asm61860.py pcint2.asm pcint2.hex
-; Code 5C00-62E0, key table 6300, start with CALL &5C00. MEM code at 63C0. Data page 6400-64FA (see DATA).
+; Code 5C00-62EC, key table 6300, start with CALL &5C00. MEM code at 63C0. Data page 6400-64FA (see DATA).
 ; Numbers in operands are DECIMAL unless written with &.
 ; What differs from the PC-1251 version (see ../MANUAL-1262.md for the full list):
 ; - PC-1261 BASIC stores ASCII text, 1-byte tokens and lines as "hi lo length body.. 0D".
@@ -61,12 +61,12 @@
 ; End of a line: FF ends the program; skip line number low byte and length
 5C3D 24        ; IXL                NEOL:
 5C3E 42        ; INCA
-5C3F 7E 61 89  ; JPZ 6189  (EXIT)
+5C3F 7E 61 95  ; JPZ 6195  (EXIT)
 5C42 04        ; IX
 5C43 04        ; IX
 ; Commands return here (PTC). BRK is checked here.
 5C44 6B 08     ; TEST 08            XQ1:
-5C46 7C 61 98  ; JPNZ 6198  (BRK)
+5C46 7C 61 A4  ; JPNZ 61A4  (BRK)
 5C49 24        ; IXL                NEXT:
 ; Statement start: token, letter (assignment) or other
 5C4A 67 5B     ; CPIA 5B            NEXTD:
@@ -133,16 +133,16 @@
 5CAC 69        ; DTC
 5CAD 22 5D 52
 5CB0 A3 5D 52
-5CB3 DE 60 94
-5CB6 96 5F BD
-5CB9 94 5F D1
+5CB3 DE 60 A0
+5CB6 96 5F C9
+5CB9 94 5F DD
 5CBC D6 5D 07
-5CBF AF 61 77
-5CC2 C9 61 6B
-5CC5 DA 61 5C
-5CC8 D8 61 89
-5CCB 9B 5F 66
-5CCE C3 5F 63
+5CBF AF 61 83
+5CC2 C9 61 77
+5CC5 DA 61 68
+5CC8 D8 61 95
+5CCB 9B 5F 72
+5CCE C3 5F 6F
 5CD1 5C D3
 ; Commands that start with an expression: evaluate it into ACC, then choose
 5CD3 34        ; PUSH               WITH:
@@ -152,13 +152,13 @@
 5CD9 7A 07 5D 07 ; PTC 07,5D07  (HLET)
 5CDD 69        ; DTC
 5CDE D5 5C F5
-5CE1 CC 61 23
-5CE4 C4 61 2C
-5CE7 9C 61 65
-5CEA C5 61 49
-5CED AB 60 34
-5CF0 AC 60 00
-5CF3 61 A3
+5CE1 CC 61 2F
+5CE4 C4 61 38
+5CE7 9C 61 71
+5CEA C5 61 55
+5CED AB 60 40
+5CF0 AC 60 0C
+5CF3 61 AF
 ; FOR n: one level. Remember X and the count
 5CF5 59        ; LDM                HFOR:
 5CF6 BB        ; LP 3B
@@ -220,7 +220,7 @@
 5D48 67 D2     ; CPIA D2
 5D4A 28 05     ; JRNZP DXR
 5D4C 37        ; RTN
-5D4D 79 61 A3  ; JP 61A3  (ERR1)    IFER:
+5D4D 79 61 AF  ; JP 61AF  (ERR1)    IFER:
 5D50 05        ; DX                 DXR:
 5D51 37        ; RTN
 ; Skip to the next NOT or to the end of the line. 0D and A3h are the only ones with
@@ -246,7 +246,7 @@
 5D6F 13 04     ; LIQ 04
 5D71 0A        ; MVB
 5D72 2C 14     ; JRP GO1
-5D74 79 61 9A  ; JP 619A  (ERR5)    ERR5J:
+5D74 79 61 A6  ; JP 61A6  (ERR5)    ERR5J:
 ; RETURN
 5D77 BC        ; LP 3C              HRET:
 5D78 71 02     ; SBIM 02
@@ -336,7 +336,7 @@
 5DE3 84        ; LP 04              GOE:
 5DE4 13 1C     ; LIQ 1C  (XSV)
 5DE6 0A        ; MVB
-5DE7 79 61 9D  ; JP 619D  (ERR4)
+5DE7 79 61 A9  ; JP 61A9  (ERR4)
 ; ==== expressions ====
 ; Value in A and ACC, P = ACC, X and DP on the character after the expression.
 ; Strictly left to right, operators + - * / AND OR.
@@ -403,7 +403,7 @@
 5E47 2D 54     ; JRM EV2
 5E49 78 5E 60  ; CALL 5E60  (OPND)  EDIV:
 5E4C 67 00     ; CPIA 00
-5E4E 7E 61 A0  ; JPZ 61A0  (ERR2)
+5E4E 7E 61 AC  ; JPZ 61AC  (ERR2)
 5E51 78 5E 58  ; CALL 5E58  (DIVA)
 5E54 DA        ; EXAB
 5E55 DB        ; EXAM
@@ -419,7 +419,7 @@
 ; Variable, var), 2-digit hex number, nn), "c", &x, ASC n, INKEY$, RND n, PEEK n
 5E60 24        ; IXL                OPND:
 5E61 67 5B     ; CPIA 5B            OPD:
-5E63 2A 66     ; JRNCP FUNC
+5E63 2A 72     ; JRNCP FUNC
 5E65 75 41     ; SBIA 41
 5E67 3A 29     ; JRCP NUMQ
 5E69 74 20     ; ADIA 20  (VARS)
@@ -451,7 +451,7 @@
 ; Not a letter: digit (number), & or "
 5E91 74 11     ; ADIA 11            NUMQ:
 5E93 67 0A     ; CPIA 0A
-5E95 2A 28     ; JRNCP SPEC
+5E95 2A 30     ; JRNCP SPEC
 5E97 58        ; SWP
 5E98 8D        ; LP 0D
 5E99 DB        ; EXAM
@@ -461,11 +461,11 @@
 5E9F 3A 09     ; JRCP LOW
 5EA1 75 11     ; SBIA 11
 5EA3 67 06     ; CPIA 06
-5EA5 2A 15     ; JRNCP OPER
+5EA5 2A 18     ; JRNCP ONE
 5EA7 74 0A     ; ADIA 0A
 5EA9 44        ; ADM                LOW:
 5EAA 24        ; IXL
-5EAB 67 29     ; CPIA 29
+5EAB 67 29     ; CPIA 29            NTEST:
 5EAD 59        ; LDM
 5EAE 38 02     ; JRZP AX
 5EB0 37        ; RTN
@@ -476,698 +476,709 @@
 5EB8 57        ; LDD
 5EB9 04        ; IX
 5EBA 37        ; RTN
-5EBB 79 61 A3  ; JP 61A3  (ERR1)    OPER:
-5EBE 67 F6     ; CPIA F6            SPEC:
-5EC0 39 61     ; JRZM OPND
-5EC2 67 F2     ; CPIA F2
-5EC4 29 0A     ; JRNZM OPER
-5EC6 24        ; IXL
-5EC7 04        ; IX
-5EC8 04        ; IX
-5EC9 37        ; RTN
-5ECA 67 A4     ; CPIA A4            FUNC:
-5ECC 38 10     ; JRZP FKEY
-5ECE 67 AD     ; CPIA AD
-5ED0 38 25     ; JRZP FKEYIN
-5ED2 67 A0     ; CPIA A0
-5ED4 38 39     ; JRZP FRND
-5ED6 67 A7     ; CPIA A7
-5ED8 38 60     ; JRZP FPEE
-5EDA 79 61 A3  ; JP 61A3  (ERR1)
+5EBB 79 61 AF  ; JP 61AF  (ERR1)    OPER:
+; One digit: move it to the low nibble of TMP; the character after it is still at DP
+5EBE 59        ; LDM                ONE:
+5EBF 58        ; SWP
+5EC0 DB        ; EXAM
+5EC1 57        ; LDD
+5EC2 2D 18     ; JRM NTEST
+; A "-" where an operand starts gives 0 without reading on, so the subtraction follows
+5EC4 23        ; CLRA               NEG:
+5EC5 37        ; RTN
+5EC6 67 FD     ; CPIA FD            SPEC:
+5EC8 39 05     ; JRZM NEG
+5ECA 67 F6     ; CPIA F6
+5ECC 39 6D     ; JRZM OPND
+5ECE 67 F2     ; CPIA F2
+5ED0 29 16     ; JRNZM OPER
+5ED2 24        ; IXL
+5ED3 04        ; IX
+5ED4 04        ; IX
+5ED5 37        ; RTN
+5ED6 67 A4     ; CPIA A4            FUNC:
+5ED8 38 10     ; JRZP FKEY
+5EDA 67 AD     ; CPIA AD
+5EDC 38 25     ; JRZP FKEYIN
+5EDE 67 A0     ; CPIA A0
+5EE0 38 39     ; JRZP FRND
+5EE2 67 A7     ; CPIA A7
+5EE4 38 60     ; JRZP FPEE
+5EE6 79 61 AF  ; JP 61AF  (ERR1)
 ; ASC n (KEY of the PC-1251 version): strobe n (80h+ = IB lines), read IA, restore the port
-5EDD 78 5E 60  ; CALL 5E60  (OPND)  FKEY:
-5EE0 12 5C     ; LIP 5C
-5EE2 67 80     ; CPIA 80
-5EE4 3A 04     ; JRCP FK1
-5EE6 50        ; INCP
-5EE7 64 07     ; ANIA 07
-5EE9 DB        ; EXAM               FK1:
-5EEA 5D        ; OUTA
-5EEB DD        ; OUTB
-5EEC DA        ; EXAB
-5EED 4E 10     ; WAIT 10
-5EEF 4C        ; INA
-5EF0 DA        ; EXAB
-5EF1 DB        ; EXAM
-5EF2 5D        ; OUTA
-5EF3 DD        ; OUTB
-5EF4 DA        ; EXAB
-5EF5 37        ; RTN
+5EE9 78 5E 60  ; CALL 5E60  (OPND)  FKEY:
+5EEC 12 5C     ; LIP 5C
+5EEE 67 80     ; CPIA 80
+5EF0 3A 04     ; JRCP FK1
+5EF2 50        ; INCP
+5EF3 64 07     ; ANIA 07
+5EF5 DB        ; EXAM               FK1:
+5EF6 5D        ; OUTA
+5EF7 DD        ; OUTB
+5EF8 DA        ; EXAB
+5EF9 4E 10     ; WAIT 10
+5EFB 4C        ; INA
+5EFC DA        ; EXAB
+5EFD DB        ; EXAM
+5EFE 5D        ; OUTA
+5EFF DD        ; OUTB
+5F00 DA        ; EXAB
+5F01 37        ; RTN
 ; INKEY$: ROM key number -> ASCII (KTAB). No key, BRK or several keys give FFh
-5EF6 E3 C1     ; CAL 03C1  (KEYNUM) FKEYIN:
-5EF8 2A 13     ; JRNCP FKX
-5EFA 67 34     ; CPIA 34
-5EFC 2A 0D     ; JRNCP FKN
-5EFE 74 00     ; ADIA 00  (lo(KTAB))
-5F00 10 5F 06  ; LIDP 5F06  (FKP+2)
-5F03 52        ; STD
-5F04 10 63 00  ; LIDP 6300  (KTAB)  FKP:
-5F07 57        ; LDD
-5F08 2C 03     ; JRP FKX
-5F0A 02 FF     ; LIA FF             FKN:
-5F0C 04        ; IX                 FKX:
-5F0D 37        ; RTN
+5F02 E3 C1     ; CAL 03C1  (KEYNUM) FKEYIN:
+5F04 2A 13     ; JRNCP FKX
+5F06 67 34     ; CPIA 34
+5F08 2A 0D     ; JRNCP FKN
+5F0A 74 00     ; ADIA 00  (lo(KTAB))
+5F0C 10 5F 12  ; LIDP 5F12  (FKP+2)
+5F0F 52        ; STD
+5F10 10 63 00  ; LIDP 6300  (KTAB)  FKP:
+5F13 57        ; LDD
+5F14 2C 03     ; JRP FKX
+5F16 02 FF     ; LIA FF             FKN:
+5F18 04        ; IX                 FKX:
+5F19 37        ; RTN
 ; RND n: 0..n-1 (same algorithm as pcint2: mask, retry, 2 ms timer as entropy)
-5F0E 78 5E 60  ; CALL 5E60  (OPND)  FRND:
-5F11 43        ; DECA
-5F12 8D        ; LP 0D
-5F13 DB        ; EXAM
-5F14 59        ; LDM
-5F15 03 FF     ; LIB FF
-5F17 D0        ; SC
-5F18 DA        ; EXAB               RN1:
-5F19 D2        ; SR
-5F1A DA        ; EXAB
-5F1B 5A        ; SL
-5F1C 2B 05     ; JRNCM RN1
-5F1E 93        ; LP 13              RN2:
-5F1F 59        ; LDM
-5F20 58        ; SWP
-5F21 6B 02     ; TEST 02
-5F23 42        ; INCA               RN3:
-5F24 6B 02     ; TEST 02
-5F26 39 04     ; JRZM RN3
-5F28 44        ; ADM
-5F29 92        ; LP 12
-5F2A 70 71     ; ADIM 71
-5F2C 59        ; LDM
-5F2D 93        ; LP 13
-5F2E 44        ; ADM
-5F2F 59        ; LDM
-5F30 83        ; LP 03
-5F31 DA        ; EXAB
-5F32 46        ; ANMA
-5F33 DA        ; EXAB
-5F34 8D        ; LP 0D
-5F35 C7        ; CPMA
-5F36 3B 19     ; JRCM RN2
-5F38 37        ; RTN
+5F1A 78 5E 60  ; CALL 5E60  (OPND)  FRND:
+5F1D 43        ; DECA
+5F1E 8D        ; LP 0D
+5F1F DB        ; EXAM
+5F20 59        ; LDM
+5F21 03 FF     ; LIB FF
+5F23 D0        ; SC
+5F24 DA        ; EXAB               RN1:
+5F25 D2        ; SR
+5F26 DA        ; EXAB
+5F27 5A        ; SL
+5F28 2B 05     ; JRNCM RN1
+5F2A 93        ; LP 13              RN2:
+5F2B 59        ; LDM
+5F2C 58        ; SWP
+5F2D 6B 02     ; TEST 02
+5F2F 42        ; INCA               RN3:
+5F30 6B 02     ; TEST 02
+5F32 39 04     ; JRZM RN3
+5F34 44        ; ADM
+5F35 92        ; LP 12
+5F36 70 71     ; ADIM 71
+5F38 59        ; LDM
+5F39 93        ; LP 13
+5F3A 44        ; ADM
+5F3B 59        ; LDM
+5F3C 83        ; LP 03
+5F3D DA        ; EXAB
+5F3E 46        ; ANMA
+5F3F DA        ; EXAB
+5F40 8D        ; LP 0D
+5F41 C7        ; CPMA
+5F42 3B 19     ; JRCM RN2
+5F44 37        ; RTN
 ; PEEK n: dot pattern of column n
-5F39 78 5E 60  ; CALL 5E60  (OPND)  FPEE:
-5F3C 78 5F 43  ; CALL 5F43  (C2D)
-5F3F 57        ; LDD
-5F40 05        ; DX
-5F41 04        ; IX
-5F42 37        ; RTN
+5F45 78 5E 60  ; CALL 5E60  (OPND)  FPEE:
+5F48 78 5F 4F  ; CALL 5F4F  (C2D)
+5F4B 57        ; LDD
+5F4C 05        ; DX
+5F4D 04        ; IX
+5F4E 37        ; RTN
 ; Column 00-EF -> DP. Line 1 = 00-77, line 2 = 78-EF. 60 columns per half:
 ; 2000/2800 (line 1), 2040/2840 (line 2), addresses rising left to right.
 ; Only the low byte of one of two LIDP instructions is patched
-5F43 67 78     ; CPIA 78            C2D:
-5F45 2A 0D     ; JRNCP C2L2
-5F47 67 3C     ; CPIA 3C
-5F49 2A 0F     ; JRNCP C2R
-5F4B 10 5F 51  ; LIDP 5F51  (C2P+2) C20:
-5F4E 52        ; STD
-5F4F 10 20 00  ; LIDP 2000          C2P:
-5F52 37        ; RTN
-5F53 75 38     ; SBIA 38            C2L2:
-5F55 67 7C     ; CPIA 7C
-5F57 3B 0D     ; JRCM C20
-5F59 75 3C     ; SBIA 3C            C2R:
-5F5B 10 5F 61  ; LIDP 5F61  (C2Q+2)
-5F5E 52        ; STD
-5F5F 10 28 00  ; LIDP 2800          C2Q:
-5F62 37        ; RTN
+5F4F 67 78     ; CPIA 78            C2D:
+5F51 2A 0D     ; JRNCP C2L2
+5F53 67 3C     ; CPIA 3C
+5F55 2A 0F     ; JRNCP C2R
+5F57 10 5F 5D  ; LIDP 5F5D  (C2P+2) C20:
+5F5A 52        ; STD
+5F5B 10 20 00  ; LIDP 2000          C2P:
+5F5E 37        ; RTN
+5F5F 75 38     ; SBIA 38            C2L2:
+5F61 67 7C     ; CPIA 7C
+5F63 3B 0D     ; JRCM C20
+5F65 75 3C     ; SBIA 3C            C2R:
+5F67 10 5F 6D  ; LIDP 5F6D  (C2Q+2)
+5F6A 52        ; STD
+5F6B 10 28 00  ; LIDP 2800          C2Q:
+5F6E 37        ; RTN
 ; ==== drawing ====
-5F63 8E        ; LP 0E              HGRA:
-5F64 61 01     ; ORIM 01
-5F66 78 5D EE  ; CALL 5DEE  (EVAL)  HDEG:
-5F69 80        ; LP 00
-5F6A DB        ; EXAM
-5F6B 57        ; LDD
-5F6C 2C 09     ; JRP DG1
-5F6E 78 5D EE  ; CALL 5DEE  (EVAL)  DGR:
-5F71 78 5F 7F  ; CALL 5F7F  (PUT)
-5F74 05        ; DX
-5F75 24        ; IXL
-5F76 67 2C     ; CPIA 2C            DG1:
-5F78 39 0B     ; JRZM DGR
-5F7A 8E        ; LP 0E
-5F7B 60 00     ; ANIM 00
-5F7D 05        ; DX
-5F7E 37        ; RTN
+5F6F 8E        ; LP 0E              HGRA:
+5F70 61 01     ; ORIM 01
+5F72 78 5D EE  ; CALL 5DEE  (EVAL)  HDEG:
+5F75 80        ; LP 00
+5F76 DB        ; EXAM
+5F77 57        ; LDD
+5F78 2C 09     ; JRP DG1
+5F7A 78 5D EE  ; CALL 5DEE  (EVAL)  DGR:
+5F7D 78 5F 8B  ; CALL 5F8B  (PUT)
+5F80 05        ; DX
+5F81 24        ; IXL
+5F82 67 2C     ; CPIA 2C            DG1:
+5F84 39 0B     ; JRZM DGR
+5F86 8E        ; LP 0E
+5F87 60 00     ; ANIM 00
+5F89 05        ; DX
+5F8A 37        ; RTN
 ; Draw pattern A at column I and advance I. Columns F0+ are dropped (C2D inlined for speed).
 ; GRAD: new = old XOR pattern, W |= old AND pattern
-5F7F 8D        ; LP 0D              PUT:
-5F80 DB        ; EXAM
-5F81 80        ; LP 00
-5F82 59        ; LDM
-5F83 67 78     ; CPIA 78
-5F85 2A 0F     ; JRNCP PUL2
-5F87 40        ; INCI
-5F88 67 3C     ; CPIA 3C
-5F8A 2A 15     ; JRNCP PUR1
-5F8C 10 5F 92  ; LIDP 5F92  (PUA+2) PU20:
-5F8F 52        ; STD
-5F90 10 20 00  ; LIDP 2000          PUA:
-5F93 2C 15     ; JRP PUG
-5F95 67 F0     ; CPIA F0            PUL2:
-5F97 2A 24     ; JRNCP PUR
-5F99 40        ; INCI
-5F9A 75 38     ; SBIA 38
-5F9C 67 7C     ; CPIA 7C
-5F9E 3B 13     ; JRCM PU20
-5FA0 75 3C     ; SBIA 3C            PUR1:
-5FA2 10 5F A8  ; LIDP 5FA8  (PUB+2)
-5FA5 52        ; STD
-5FA6 10 28 00  ; LIDP 2800          PUB:
-5FA9 8E        ; LP 0E              PUG:
-5FAA 62 01     ; TSIM 01
-5FAC 38 0D     ; JRZP PU2
-5FAE 8D        ; LP 0D
-5FAF 59        ; LDM
-5FB0 DA        ; EXAB
-5FB1 57        ; LDD
-5FB2 83        ; LP 03
-5FB3 46        ; ANMA
-5FB4 8D        ; LP 0D
-5FB5 47        ; ORMA
-5FB6 DA        ; EXAB
-5FB7 45        ; SBM
-5FB8 B6        ; LP 36
-5FB9 47        ; ORMA
-5FBA 8D        ; LP 0D              PU2:
-5FBB 53        ; MVDM
-5FBC 37        ; RTN                PUR:
+5F8B 8D        ; LP 0D              PUT:
+5F8C DB        ; EXAM
+5F8D 80        ; LP 00
+5F8E 59        ; LDM
+5F8F 67 78     ; CPIA 78
+5F91 2A 0F     ; JRNCP PUL2
+5F93 40        ; INCI
+5F94 67 3C     ; CPIA 3C
+5F96 2A 15     ; JRNCP PUR1
+5F98 10 5F 9E  ; LIDP 5F9E  (PUA+2) PU20:
+5F9B 52        ; STD
+5F9C 10 20 00  ; LIDP 2000          PUA:
+5F9F 2C 15     ; JRP PUG
+5FA1 67 F0     ; CPIA F0            PUL2:
+5FA3 2A 24     ; JRNCP PUR
+5FA5 40        ; INCI
+5FA6 75 38     ; SBIA 38
+5FA8 67 7C     ; CPIA 7C
+5FAA 3B 13     ; JRCM PU20
+5FAC 75 3C     ; SBIA 3C            PUR1:
+5FAE 10 5F B4  ; LIDP 5FB4  (PUB+2)
+5FB1 52        ; STD
+5FB2 10 28 00  ; LIDP 2800          PUB:
+5FB5 8E        ; LP 0E              PUG:
+5FB6 62 01     ; TSIM 01
+5FB8 38 0D     ; JRZP PU2
+5FBA 8D        ; LP 0D
+5FBB 59        ; LDM
+5FBC DA        ; EXAB
+5FBD 57        ; LDD
+5FBE 83        ; LP 03
+5FBF 46        ; ANMA
+5FC0 8D        ; LP 0D
+5FC1 47        ; ORMA
+5FC2 DA        ; EXAB
+5FC3 45        ; SBM
+5FC4 B6        ; LP 36
+5FC5 47        ; ORMA
+5FC6 8D        ; LP 0D              PU2:
+5FC7 53        ; MVDM
+5FC8 37        ; RTN                PUR:
 ; COS: clear both lines (only the 4 x 60 dot bytes, not the symbol bytes)
-5FBD 23        ; CLRA               HCOS:
-5FBE 00 3B     ; LII 3B
-5FC0 10 20 00  ; LIDP 2000
-5FC3 1F        ; FILD
-5FC4 11 40     ; LIDL 40
-5FC6 1F        ; FILD
-5FC7 10 28 00  ; LIDP 2800
-5FCA 1F        ; FILD
-5FCB 11 40     ; LIDL 40
-5FCD 1F        ; FILD
-5FCE BA        ; LP 3A
-5FCF DB        ; EXAM
-5FD0 37        ; RTN
+5FC9 23        ; CLRA               HCOS:
+5FCA 00 3B     ; LII 3B
+5FCC 10 20 00  ; LIDP 2000
+5FCF 1F        ; FILD
+5FD0 11 40     ; LIDL 40
+5FD2 1F        ; FILD
+5FD3 10 28 00  ; LIDP 2800
+5FD6 1F        ; FILD
+5FD7 11 40     ; LIDL 40
+5FD9 1F        ; FILD
+5FDA BA        ; LP 3A
+5FDB DB        ; EXAM
+5FDC 37        ; RTN
 ; SQR: invert both lines
-5FD1 02 FF     ; LIA FF             HSQR:
-5FD3 03 1F     ; LIB 1F
-5FD5 78 5F EA  ; CALL 5FEA  (SQY)
-5FD8 02 3F     ; LIA 3F
-5FDA 03 20     ; LIB 20
-5FDC 78 5F EA  ; CALL 5FEA  (SQY)
-5FDF 02 FF     ; LIA FF
-5FE1 03 27     ; LIB 27
-5FE3 78 5F EA  ; CALL 5FEA  (SQY)
-5FE6 02 3F     ; LIA 3F
-5FE8 03 28     ; LIB 28
-5FEA 78 5F FA  ; CALL 5FFA  (SETY)  SQY:
-5FED 02 3B     ; LIA 3B
-5FEF 34        ; PUSH
-5FF0 83        ; LP 03
-5FF1 06        ; IY                 SQ2:
-5FF2 57        ; LDD
-5FF3 03 FF     ; LIB FF
-5FF5 45        ; SBM
-5FF6 53        ; MVDM
-5FF7 2F 07     ; LOOP SQ2
-5FF9 37        ; RTN
+5FDD 02 FF     ; LIA FF             HSQR:
+5FDF 03 1F     ; LIB 1F
+5FE1 78 5F F6  ; CALL 5FF6  (SQY)
+5FE4 02 3F     ; LIA 3F
+5FE6 03 20     ; LIB 20
+5FE8 78 5F F6  ; CALL 5FF6  (SQY)
+5FEB 02 FF     ; LIA FF
+5FED 03 27     ; LIB 27
+5FEF 78 5F F6  ; CALL 5FF6  (SQY)
+5FF2 02 3F     ; LIA 3F
+5FF4 03 28     ; LIB 28
+5FF6 78 60 06  ; CALL 6006  (SETY)  SQY:
+5FF9 02 3B     ; LIA 3B
+5FFB 34        ; PUSH
+5FFC 83        ; LP 03
+5FFD 06        ; IY                 SQ2:
+5FFE 57        ; LDD
+5FFF 03 FF     ; LIB FF
+6001 45        ; SBM
+6002 53        ; MVDM
+6003 2F 07     ; LOOP SQ2
+6005 37        ; RTN
 ; Y = BA
-5FFA 86        ; LP 06              SETY:
-5FFB DB        ; EXAM
-5FFC 87        ; LP 07
-5FFD DA        ; EXAB
-5FFE DB        ; EXAM
-5FFF 37        ; RTN
+6006 86        ; LP 06              SETY:
+6007 DB        ; EXAM
+6008 87        ; LP 07
+6009 DA        ; EXAB
+600A DB        ; EXAM
+600B 37        ; RTN
 ; RIGHT$ n[,m]: line 1 one dot right, n enters at the left. With ,m line 2 too
-6000 02 FF     ; LIA FF             HRIG:
-6002 03 1F     ; LIB 1F
-6004 78 5F FA  ; CALL 5FFA  (SETY)
-6007 8C        ; LP 0C
-6008 59        ; LDM
-6009 78 60 6A  ; CALL 606A  (SFWD)
-600C 86        ; LP 06
-600D 70 C4     ; ADIM C4
-600F 87        ; LP 07
-6010 70 07     ; ADIM 07
-6012 78 60 6A  ; CALL 606A  (SFWD)
-6015 24        ; IXL
-6016 67 2C     ; CPIA 2C
-6018 28 4F     ; JRNZP DXR3
-601A 78 5D EE  ; CALL 5DEE  (EVAL)
-601D 02 3F     ; LIA 3F
-601F 03 20     ; LIB 20
-6021 78 5F FA  ; CALL 5FFA  (SETY)
-6024 8C        ; LP 0C
-6025 59        ; LDM
-6026 78 60 6A  ; CALL 606A  (SFWD)
-6029 86        ; LP 06
-602A 70 C4     ; ADIM C4
-602C 87        ; LP 07
-602D 70 08     ; ADIM 08
-602F 78 60 6A  ; CALL 606A  (SFWD)
-6032 05        ; DX
-6033 37        ; RTN
+600C 02 FF     ; LIA FF             HRIG:
+600E 03 1F     ; LIB 1F
+6010 78 60 06  ; CALL 6006  (SETY)
+6013 8C        ; LP 0C
+6014 59        ; LDM
+6015 78 60 76  ; CALL 6076  (SFWD)
+6018 86        ; LP 06
+6019 70 C4     ; ADIM C4
+601B 87        ; LP 07
+601C 70 07     ; ADIM 07
+601E 78 60 76  ; CALL 6076  (SFWD)
+6021 24        ; IXL
+6022 67 2C     ; CPIA 2C
+6024 28 4F     ; JRNZP DXR3
+6026 78 5D EE  ; CALL 5DEE  (EVAL)
+6029 02 3F     ; LIA 3F
+602B 03 20     ; LIB 20
+602D 78 60 06  ; CALL 6006  (SETY)
+6030 8C        ; LP 0C
+6031 59        ; LDM
+6032 78 60 76  ; CALL 6076  (SFWD)
+6035 86        ; LP 06
+6036 70 C4     ; ADIM C4
+6038 87        ; LP 07
+6039 70 08     ; ADIM 08
+603B 78 60 76  ; CALL 6076  (SFWD)
+603E 05        ; DX
+603F 37        ; RTN
 ; LEFT$ n[,m]: line 1 one dot left, n enters at the right. With ,m line 2 too
-6034 02 3C     ; LIA 3C             HLEF:
-6036 03 28     ; LIB 28
-6038 78 5F FA  ; CALL 5FFA  (SETY)
-603B 8C        ; LP 0C
-603C 59        ; LDM
-603D 78 60 7F  ; CALL 607F  (SBWD)
-6040 87        ; LP 07
-6041 71 08     ; SBIM 08
-6043 86        ; LP 06
-6044 70 3C     ; ADIM 3C
-6046 78 60 7F  ; CALL 607F  (SBWD)
-6049 24        ; IXL
-604A 67 2C     ; CPIA 2C
-604C 28 1B     ; JRNZP DXR3
-604E 78 5D EE  ; CALL 5DEE  (EVAL)
-6051 02 7C     ; LIA 7C
-6053 03 28     ; LIB 28
-6055 78 5F FA  ; CALL 5FFA  (SETY)
-6058 8C        ; LP 0C
-6059 59        ; LDM
-605A 78 60 7F  ; CALL 607F  (SBWD)
-605D 87        ; LP 07
-605E 71 08     ; SBIM 08
-6060 86        ; LP 06
-6061 70 3C     ; ADIM 3C
-6063 78 60 7F  ; CALL 607F  (SBWD)
-6066 05        ; DX
-6067 37        ; RTN
-6068 05        ; DX                 DXR3:
-6069 37        ; RTN
+6040 02 3C     ; LIA 3C             HLEF:
+6042 03 28     ; LIB 28
+6044 78 60 06  ; CALL 6006  (SETY)
+6047 8C        ; LP 0C
+6048 59        ; LDM
+6049 78 60 8B  ; CALL 608B  (SBWD)
+604C 87        ; LP 07
+604D 71 08     ; SBIM 08
+604F 86        ; LP 06
+6050 70 3C     ; ADIM 3C
+6052 78 60 8B  ; CALL 608B  (SBWD)
+6055 24        ; IXL
+6056 67 2C     ; CPIA 2C
+6058 28 1B     ; JRNZP DXR3
+605A 78 5D EE  ; CALL 5DEE  (EVAL)
+605D 02 7C     ; LIA 7C
+605F 03 28     ; LIB 28
+6061 78 60 06  ; CALL 6006  (SETY)
+6064 8C        ; LP 0C
+6065 59        ; LDM
+6066 78 60 8B  ; CALL 608B  (SBWD)
+6069 87        ; LP 07
+606A 71 08     ; SBIM 08
+606C 86        ; LP 06
+606D 70 3C     ; ADIM 3C
+606F 78 60 8B  ; CALL 608B  (SBWD)
+6072 05        ; DX
+6073 37        ; RTN
+6074 05        ; DX                 DXR3:
+6075 37        ; RTN
 ; 60 bytes from Y+1 upward: each byte takes the value on its left (A = value entering).
 ; ACC and A take turns, so no exchange is needed. A leaves with the byte pushed out.
-606A DA        ; EXAB               SFWD:
-606B 02 0E     ; LIA 0E
-606D 34        ; PUSH
-606E DA        ; EXAB
-606F 8C        ; LP 0C
-6070 06        ; IY                 SF1:
-6071 55        ; MVMD
-6072 52        ; STD
-6073 06        ; IY
-6074 57        ; LDD
-6075 53        ; MVDM
-6076 06        ; IY
-6077 55        ; MVMD
-6078 52        ; STD
-6079 06        ; IY
-607A 57        ; LDD
-607B 53        ; MVDM
-607C 2F 0D     ; LOOP SF1
-607E 37        ; RTN
+6076 DA        ; EXAB               SFWD:
+6077 02 0E     ; LIA 0E
+6079 34        ; PUSH
+607A DA        ; EXAB
+607B 8C        ; LP 0C
+607C 06        ; IY                 SF1:
+607D 55        ; MVMD
+607E 52        ; STD
+607F 06        ; IY
+6080 57        ; LDD
+6081 53        ; MVDM
+6082 06        ; IY
+6083 55        ; MVMD
+6084 52        ; STD
+6085 06        ; IY
+6086 57        ; LDD
+6087 53        ; MVDM
+6088 2F 0D     ; LOOP SF1
+608A 37        ; RTN
 ; The same from Y-1 downward
-607F DA        ; EXAB               SBWD:
-6080 02 0E     ; LIA 0E
-6082 34        ; PUSH
-6083 DA        ; EXAB
-6084 8C        ; LP 0C
-6085 07        ; DY                 SB1:
-6086 55        ; MVMD
-6087 52        ; STD
-6088 07        ; DY
-6089 57        ; LDD
-608A 53        ; MVDM
-608B 07        ; DY
-608C 55        ; MVMD
-608D 52        ; STD
-608E 07        ; DY
-608F 57        ; LDD
-6090 53        ; MVDM
-6091 2F 0D     ; LOOP SB1
-6093 37        ; RTN
+608B DA        ; EXAB               SBWD:
+608C 02 0E     ; LIA 0E
+608E 34        ; PUSH
+608F DA        ; EXAB
+6090 8C        ; LP 0C
+6091 07        ; DY                 SB1:
+6092 55        ; MVMD
+6093 52        ; STD
+6094 07        ; DY
+6095 57        ; LDD
+6096 53        ; MVDM
+6097 07        ; DY
+6098 55        ; MVMD
+6099 52        ; STD
+609A 07        ; DY
+609B 57        ; LDD
+609C 53        ; MVDM
+609D 2F 0D     ; LOOP SB1
+609F 37        ; RTN
 ; ==== text ====
 ; PRINT "text", n (3 decimal digits), &n (2 hex digits), CHR$ n, joined with ";"
-6094 BA        ; LP 3A              HPRI:
-6095 59        ; LDM
-6096 80        ; LP 00
-6097 DB        ; EXAM
-6098 24        ; IXL                PR1:
-6099 67 22     ; CPIA 22
-609B 38 2F     ; JRZP PRS
-609D 67 26     ; CPIA 26
-609F 38 41     ; JRZP PRH
-60A1 67 A8     ; CPIA A8
-60A3 38 35     ; JRZP PRC
-60A5 67 0D     ; CPIA 0D
-60A7 38 42     ; JRZP PRK
-60A9 67 3A     ; CPIA 3A
-60AB 38 3E     ; JRZP PRK
-60AD 78 5D EF  ; CALL 5DEF  (EVALD)
-60B0 02 20     ; LIA 20
-60B2 90        ; LP 10
-60B3 DB        ; EXAM
-60B4 02 64     ; LIA 64
-60B6 78 60 F0  ; CALL 60F0  (PRD)
-60B9 02 0A     ; LIA 0A
-60BB 78 60 F0  ; CALL 60F0  (PRD)
-60BE 8C        ; LP 0C              PRLAST:
-60BF 59        ; LDM
-60C0 78 61 05  ; CALL 6105  (DIG)
-60C3 05        ; DX                 PRE:
-60C4 24        ; IXL                PRE0:
-60C5 67 3B     ; CPIA 3B
-60C7 39 30     ; JRZM PR1
-60C9 05        ; DX
-60CA 37        ; RTN
-60CB 24        ; IXL                PRS:
-60CC 67 22     ; CPIA 22
-60CE 39 0B     ; JRZM PRE0
-60D0 67 0D     ; CPIA 0D
-60D2 38 1B     ; JRZP DXR2
-60D4 78 61 0F  ; CALL 610F  (PUTCH)
-60D7 2D 0D     ; JRM PRS
-60D9 78 5D EE  ; CALL 5DEE  (EVAL)  PRC:
-60DC 78 61 0F  ; CALL 610F  (PUTCH)
-60DF 2D 1D     ; JRM PRE
-60E1 78 5D EE  ; CALL 5DEE  (EVAL)  PRH:
-60E4 58        ; SWP
-60E5 78 61 05  ; CALL 6105  (DIG)
-60E8 2D 2B     ; JRM PRLAST
+60A0 BA        ; LP 3A              HPRI:
+60A1 59        ; LDM
+60A2 80        ; LP 00
+60A3 DB        ; EXAM
+60A4 24        ; IXL                PR1:
+60A5 67 22     ; CPIA 22
+60A7 38 2F     ; JRZP PRS
+60A9 67 26     ; CPIA 26
+60AB 38 41     ; JRZP PRH
+60AD 67 A8     ; CPIA A8
+60AF 38 35     ; JRZP PRC
+60B1 67 0D     ; CPIA 0D
+60B3 38 42     ; JRZP PRK
+60B5 67 3A     ; CPIA 3A
+60B7 38 3E     ; JRZP PRK
+60B9 78 5D EF  ; CALL 5DEF  (EVALD)
+60BC 02 20     ; LIA 20
+60BE 90        ; LP 10
+60BF DB        ; EXAM
+60C0 02 64     ; LIA 64
+60C2 78 60 FC  ; CALL 60FC  (PRD)
+60C5 02 0A     ; LIA 0A
+60C7 78 60 FC  ; CALL 60FC  (PRD)
+60CA 8C        ; LP 0C              PRLAST:
+60CB 59        ; LDM
+60CC 78 61 11  ; CALL 6111  (DIG)
+60CF 05        ; DX                 PRE:
+60D0 24        ; IXL                PRE0:
+60D1 67 3B     ; CPIA 3B
+60D3 39 30     ; JRZM PR1
+60D5 05        ; DX
+60D6 37        ; RTN
+60D7 24        ; IXL                PRS:
+60D8 67 22     ; CPIA 22
+60DA 39 0B     ; JRZM PRE0
+60DC 67 0D     ; CPIA 0D
+60DE 38 1B     ; JRZP DXR2
+60E0 78 61 1B  ; CALL 611B  (PUTCH)
+60E3 2D 0D     ; JRM PRS
+60E5 78 5D EE  ; CALL 5DEE  (EVAL)  PRC:
+60E8 78 61 1B  ; CALL 611B  (PUTCH)
+60EB 2D 1D     ; JRM PRE
+60ED 78 5D EE  ; CALL 5DEE  (EVAL)  PRH:
+60F0 58        ; SWP
+60F1 78 61 11  ; CALL 6111  (DIG)
+60F4 2D 2B     ; JRM PRLAST
 ; A ";" at the end keeps the advanced cursor
-60EA 80        ; LP 00              PRK:
-60EB 59        ; LDM
-60EC BA        ; LP 3A
-60ED DB        ; EXAM
-60EE 05        ; DX                 DXR2:
-60EF 37        ; RTN
+60F6 80        ; LP 00              PRK:
+60F7 59        ; LDM
+60F8 BA        ; LP 3A
+60F9 DB        ; EXAM
+60FA 05        ; DX                 DXR2:
+60FB 37        ; RTN
 ; One decimal digit, a leading 0 printed as IFD
-60F0 78 5E 58  ; CALL 5E58  (DIVA)  PRD:
-60F3 44        ; ADM
-60F4 DA        ; EXAB
-60F5 90        ; LP 10
-60F6 74 30     ; ADIA 30
-60F8 67 30     ; CPIA 30
-60FA 28 04     ; JRNZP PRD1
-60FC 59        ; LDM
-60FD 2C 11     ; JRP PUTCH
-60FF 60 00     ; ANIM 00            PRD1:
-6101 70 30     ; ADIM 30
-6103 2C 0B     ; JRP PUTCH
+60FC 78 5E 58  ; CALL 5E58  (DIVA)  PRD:
+60FF 44        ; ADM
+6100 DA        ; EXAB
+6101 90        ; LP 10
+6102 74 30     ; ADIA 30
+6104 67 30     ; CPIA 30
+6106 28 04     ; JRNZP PRD1
+6108 59        ; LDM
+6109 2C 11     ; JRP PUTCH
+610B 60 00     ; ANIM 00            PRD1:
+610D 70 30     ; ADIM 30
+610F 2C 0B     ; JRP PUTCH
 ; Low nibble as a hex digit
-6105 64 0F     ; ANIA 0F            DIG:
-6107 74 30     ; ADIA 30
-6109 67 3A     ; CPIA 3A
-610B 3A 03     ; JRCP PUTCH
-610D 74 07     ; ADIA 07
+6111 64 0F     ; ANIA 0F            DIG:
+6113 74 30     ; ADIA 30
+6115 67 3A     ; CPIA 3A
+6117 3A 03     ; JRCP PUTCH
+6119 74 07     ; ADIA 07
 ; Character A at column I (5 columns). X is kept
-610F 9E        ; LP 1E              PUTCH:
-6110 13 04     ; LIQ 04
-6112 0A        ; MVB
-6113 F3 5F     ; CAL 135F  (GLYPH)
-6115 02 04     ; LIA 04
-6117 34        ; PUSH
-6118 25        ; DXL                PC1:
-6119 78 5F 7F  ; CALL 5F7F  (PUT)
-611C 2F 05     ; LOOP PC1
-611E 84        ; LP 04
-611F 13 1E     ; LIQ 1E  (XPC)
-6121 0A        ; MVB
-6122 37        ; RTN
+611B 9E        ; LP 1E              PUTCH:
+611C 13 04     ; LIQ 04
+611E 0A        ; MVB
+611F F3 5F     ; CAL 135F  (GLYPH)
+6121 02 04     ; LIA 04
+6123 34        ; PUSH
+6124 25        ; DXL                PC1:
+6125 78 5F 8B  ; CALL 5F8B  (PUT)
+6128 2F 05     ; LOOP PC1
+612A 84        ; LP 04
+612B 13 1E     ; LIQ 1E  (XPC)
+612D 0A        ; MVB
+612E 37        ; RTN
 ; CALL n: PRINT cursor = 5n (00-17 line 1, 18-2F line 2)
-6123 59        ; LDM                HCAL:
-6124 BA        ; LP 3A
-6125 DB        ; EXAM
-6126 59        ; LDM
-6127 D1        ; RC
-6128 5A        ; SL
-6129 5A        ; SL
-612A 44        ; ADM
-612B 37        ; RTN
+612F 59        ; LDM                HCAL:
+6130 BA        ; LP 3A
+6131 DB        ; EXAM
+6132 59        ; LDM
+6133 D1        ; RC
+6134 5A        ; SL
+6135 5A        ; SL
+6136 44        ; ADM
+6137 37        ; RTN
 ; ==== sound, time, keys ====
 ; BEEP pitch,length: half periods timed by FILD on the ROM area (writes are ignored)
-612C 04        ; IX                 HBEE:
-612D 59        ; LDM
-612E 80        ; LP 00
-612F DB        ; EXAM
-6130 78 5D EE  ; CALL 5DEE  (EVAL)
-6133 34        ; PUSH
-6134 10 00 00  ; LIDP 0000  (0)     BE1:
-6137 02 51     ; LIA 51
-6139 12 5F     ; LIP 5F
+6138 04        ; IX                 HBEE:
+6139 59        ; LDM
+613A 80        ; LP 00
 613B DB        ; EXAM
-613C DF        ; OUTC
-613D 1F        ; FILD
-613E 02 41     ; LIA 41
-6140 12 5F     ; LIP 5F
-6142 DB        ; EXAM
-6143 DF        ; OUTC
-6144 1F        ; FILD
-6145 2F 12     ; LOOP BE1
-6147 05        ; DX
-6148 37        ; RTN
+613C 78 5D EE  ; CALL 5DEE  (EVAL)
+613F 34        ; PUSH
+6140 10 00 00  ; LIDP 0000  (0)     BE1:
+6143 02 51     ; LIA 51
+6145 12 5F     ; LIP 5F
+6147 DB        ; EXAM
+6148 DF        ; OUTC
+6149 1F        ; FILD
+614A 02 41     ; LIA 41
+614C 12 5F     ; LIP 5F
+614E DB        ; EXAM
+614F DF        ; OUTC
+6150 1F        ; FILD
+6151 2F 12     ; LOOP BE1
+6153 05        ; DX
+6154 37        ; RTN
 ; WAIT n: n x 4 ms (two 2 ms timer ticks), BRK works while waiting
-6149 59        ; LDM                HWAI:
-614A 34        ; PUSH
-614B 2C 09     ; JRP WA2
-614D 6B 02     ; TEST 02            WA1:
-614F 39 03     ; JRZM WA1
-6151 6B 02     ; TEST 02            WA1B:
-6153 39 03     ; JRZM WA1B
-6155 6B 08     ; TEST 08            WA2:
-6157 28 40     ; JRNZP BRK
-6159 2F 0D     ; LOOP WA1
-615B 37        ; RTN
+6155 59        ; LDM                HWAI:
+6156 34        ; PUSH
+6157 2C 09     ; JRP WA2
+6159 6B 02     ; TEST 02            WA1:
+615B 39 03     ; JRZM WA1
+615D 6B 02     ; TEST 02            WA1B:
+615F 39 03     ; JRZM WA1B
+6161 6B 08     ; TEST 08            WA2:
+6163 28 40     ; JRNZP BRK
+6165 2F 0D     ; LOOP WA1
+6167 37        ; RTN
 ; STOP: wait until all keys are up, then for a key
-615C E3 C1     ; CAL 03C1  (KEYNUM) HSTO:
-615E 3B 03     ; JRCM HSTO
-6160 E3 C1     ; CAL 03C1  (KEYNUM) STO1:
-6162 2B 03     ; JRNCM STO1
-6164 37        ; RTN
+6168 E3 C1     ; CAL 03C1  (KEYNUM) HSTO:
+616A 3B 03     ; JRCM HSTO
+616C E3 C1     ; CAL 03C1  (KEYNUM) STO1:
+616E 2B 03     ; JRNCM STO1
+6170 37        ; RTN
 ; DMS n: X,Y,Z as a 6-digit decimal number, add n (BCD)
-6165 59        ; LDM                HDMS:
-6166 B9        ; LP 39
-6167 00 02     ; LII 02
-6169 0C        ; ADN
-616A 37        ; RTN
-; CLEAR: array and variables to 0
-616B 23        ; CLRA               HCLE:
-616C 10 64 00  ; LIDP 6400  (ARR)
-616F 00 85     ; LII 85
-6171 1F        ; FILD
-6172 A0        ; LP 20
-6173 00 19     ; LII 19
-6175 1E        ; FILM
+6171 59        ; LDM                HDMS:
+6172 B9        ; LP 39
+6173 00 02     ; LII 02
+6175 0C        ; ADN
 6176 37        ; RTN
+; CLEAR: array and variables to 0
+6177 23        ; CLRA               HCLE:
+6178 10 64 00  ; LIDP 6400  (ARR)
+617B 00 85     ; LII 85
+617D 1F        ; FILD
+617E A0        ; LP 20
+617F 00 19     ; LII 19
+6181 1E        ; FILM
+6182 37        ; RTN
 ; MEM: call the machine code at USR (variables at internal 20h-39h, array at ARR)
-6177 84        ; LP 04              HCOM:
-6178 59        ; LDM
-6179 34        ; PUSH
-617A 85        ; LP 05
-617B 59        ; LDM
-617C 34        ; PUSH
-617D 78 63 C0  ; CALL 63C0  (USR)
-6180 01 01     ; LIJ 01
-6182 5B        ; POP
-6183 85        ; LP 05
-6184 DB        ; EXAM
-6185 5B        ; POP
-6186 84        ; LP 04
-6187 DB        ; EXAM
-6188 37        ; RTN
+6183 84        ; LP 04              HCOM:
+6184 59        ; LDM
+6185 34        ; PUSH
+6186 85        ; LP 05
+6187 59        ; LDM
+6188 34        ; PUSH
+6189 78 63 C0  ; CALL 63C0  (USR)
+618C 01 01     ; LIJ 01
+618E 5B        ; POP
+618F 85        ; LP 05
+6190 DB        ; EXAM
+6191 5B        ; POP
+6192 84        ; LP 04
+6193 DB        ; EXAM
+6194 37        ; RTN
 ; ==== leaving ====
-6189 01 01     ; LIJ 01             EXIT:
-618B 10 64 E0  ; LIDP 64E0  (SAVR)
-618E 57        ; LDD
-618F 32        ; STR
-6190 10 64 86  ; LIDP 6486  (BUF)
-6193 82        ; LP 02
-6194 00 59     ; LII 59
-6196 19        ; EXWD
-6197 37        ; RTN
+6195 01 01     ; LIJ 01             EXIT:
+6197 10 64 E0  ; LIDP 64E0  (SAVR)
+619A 57        ; LDD
+619B 32        ; STR
+619C 10 64 86  ; LIDP 6486  (BUF)
+619F 82        ; LP 02
+61A0 00 59     ; LII 59
+61A2 19        ; EXWD
+61A3 37        ; RTN
 ; BRK: number 0. Each DB &10 (LIDP) swallows the following LIA n
-6198 23        ; CLRA               BRK:
-6199 10
-619A 02 05     ; LIA 05             ERR5:
-619C 10
-619D 02 04     ; LIA 04             ERR4:
-619F 10
-61A0 02 02     ; LIA 02             ERR2:
-61A2 10
-61A3 02 01     ; LIA 01             ERR1:
-61A5 10 64 E2  ; LIDP 64E2  (ERRN)
-61A8 52        ; STD
-61A9 10 64 E3  ; LIDP 64E3  (ERRP)
-61AC 84        ; LP 04
-61AD 1B        ; EXBD
-61AE 10 64 E1  ; LIDP 64E1  (ROMF)
-61B1 57        ; LDD
-61B2 67 00     ; CPIA 00
-61B4 38 49     ; JRZP NOROM
-61B6 10 64 E2  ; LIDP 64E2  (ERRN)
-61B9 57        ; LDD
-61BA 67 00     ; CPIA 00
-61BC 38 1E     ; JRZP BROM
+61A4 23        ; CLRA               BRK:
+61A5 10
+61A6 02 05     ; LIA 05             ERR5:
+61A8 10
+61A9 02 04     ; LIA 04             ERR4:
+61AB 10
+61AC 02 02     ; LIA 02             ERR2:
+61AE 10
+61AF 02 01     ; LIA 01             ERR1:
+61B1 10 64 E2  ; LIDP 64E2  (ERRN)
+61B4 52        ; STD
+61B5 10 64 E3  ; LIDP 64E3  (ERRP)
+61B8 84        ; LP 04
+61B9 1B        ; EXBD
+61BA 10 64 E1  ; LIDP 64E1  (ROMF)
+61BD 57        ; LDD
+61BE 67 00     ; CPIA 00
+61C0 38 49     ; JRZP NOROM
+61C2 10 64 E2  ; LIDP 64E2  (ERRN)
+61C5 57        ; LDD
+61C6 67 00     ; CPIA 00
+61C8 38 1E     ; JRZP BROM
 ; Real ROM, error: back to the statement loop with C=1, error number in 34h, X in the line
-61BE 01 01     ; LIJ 01
-61C0 10 64 E0  ; LIDP 64E0  (SAVR)
-61C3 57        ; LDD
-61C4 42        ; INCA
-61C5 42        ; INCA
-61C6 32        ; STR
-61C7 10 64 86  ; LIDP 6486  (BUF)
-61CA 82        ; LP 02
-61CB 00 59     ; LII 59
-61CD 19        ; EXWD
-61CE 10 64 E2  ; LIDP 64E2  (ERRN)
-61D1 57        ; LDD
-61D2 B4        ; LP 34
-61D3 DB        ; EXAM
-61D4 10 64 E3  ; LIDP 64E3  (ERRP)
-61D7 84        ; LP 04
-61D8 1A        ; MVBD
-61D9 D0        ; SC
-61DA 37        ; RTN
+61CA 01 01     ; LIJ 01
+61CC 10 64 E0  ; LIDP 64E0  (SAVR)
+61CF 57        ; LDD
+61D0 42        ; INCA
+61D1 42        ; INCA
+61D2 32        ; STR
+61D3 10 64 86  ; LIDP 6486  (BUF)
+61D6 82        ; LP 02
+61D7 00 59     ; LII 59
+61D9 19        ; EXWD
+61DA 10 64 E2  ; LIDP 64E2  (ERRN)
+61DD 57        ; LDD
+61DE B4        ; LP 34
+61DF DB        ; EXAM
+61E0 10 64 E3  ; LIDP 64E3  (ERRP)
+61E3 84        ; LP 04
+61E4 1A        ; MVBD
+61E5 D0        ; SC
+61E6 37        ; RTN
 ; Real ROM, BRK: the ROM's BREAK path. 6700 = pcint2 position (shown line),
 ; X = after the CALL statement (where CONT goes on)
-61DB 01 01     ; LIJ 01             BROM:
-61DD 10 64 E0  ; LIDP 64E0  (SAVR)
-61E0 57        ; LDD
-61E1 74 04     ; ADIA 04
-61E3 32        ; STR
-61E4 10 64 86  ; LIDP 6486  (BUF)
-61E7 82        ; LP 02
-61E8 00 59     ; LII 59
-61EA 19        ; EXWD
-61EB 10 64 E3  ; LIDP 64E3  (ERRP)
-61EE 84        ; LP 04
-61EF 1A        ; MVBD
-61F0 10 67 00  ; LIDP 6700  (CURPT)
-61F3 84        ; LP 04
-61F4 1B        ; EXBD
-61F5 10 66 35  ; LIDP 6635  (CALLPT)
-61F8 84        ; LP 04
-61F9 1A        ; MVBD
-61FA 04        ; IX
-61FB 79 B3 72  ; JP B372  (ROMBRK)
+61E7 01 01     ; LIJ 01             BROM:
+61E9 10 64 E0  ; LIDP 64E0  (SAVR)
+61EC 57        ; LDD
+61ED 74 04     ; ADIA 04
+61EF 32        ; STR
+61F0 10 64 86  ; LIDP 6486  (BUF)
+61F3 82        ; LP 02
+61F4 00 59     ; LII 59
+61F6 19        ; EXWD
+61F7 10 64 E3  ; LIDP 64E3  (ERRP)
+61FA 84        ; LP 04
+61FB 1A        ; MVBD
+61FC 10 67 00  ; LIDP 6700  (CURPT)
+61FF 84        ; LP 04
+6200 1B        ; EXBD
+6201 10 66 35  ; LIDP 6635  (CALLPT)
+6204 84        ; LP 04
+6205 1A        ; MVBD
+6206 04        ; IX
+6207 79 B3 72  ; JP B372  (ROMBRK)
 ; No ROM (sc61box ROM-less BASIC cannot take errors from machine code): show the message
 ; on line 2, wait for a key, return normally
-61FE 8E        ; LP 0E              NOROM:
-61FF 60 00     ; ANIM 00
-6201 23        ; CLRA
-6202 00 3B     ; LII 3B
-6204 10 20 40  ; LIDP 2040
-6207 1F        ; FILD
-6208 10 28 40  ; LIDP 2840
-620B 1F        ; FILD
-620C 02 78     ; LIA 78
-620E 80        ; LP 00
-620F DB        ; EXAM
-6210 10 64 E2  ; LIDP 64E2  (ERRN)
-6213 57        ; LDD
-6214 67 00     ; CPIA 00
-6216 38 1A     ; JRZP NRB
-6218 02 CA     ; LIA CA  (lo(MERR-1))
-621A 03 62     ; LIB 62  (hi(MERR-1))
-621C 78 62 44  ; CALL 6244  (PSTR)
-621F 10 64 E2  ; LIDP 64E2  (ERRN)
-6222 57        ; LDD
-6223 74 30     ; ADIA 30
-6225 78 61 0F  ; CALL 610F  (PUTCH)
-6228 02 D1     ; LIA D1  (lo(MIN-1))
-622A 03 62     ; LIB 62  (hi(MIN-1))
-622C 78 62 44  ; CALL 6244  (PSTR)
-622F 2C 08     ; JRP NRL
-6231 02 D6     ; LIA D6  (lo(MBRK-1)) NRB:
-6233 03 62     ; LIB 62  (hi(MBRK-1))
-6235 78 62 44  ; CALL 6244  (PSTR)
-6238 78 62 53  ; CALL 6253  (FINDL) NRL:
-623B 78 62 7D  ; CALL 627D  (PN16)
-623E 78 61 5C  ; CALL 615C  (HSTO)
-6241 79 61 89  ; JP 6189  (EXIT)
+620A 8E        ; LP 0E              NOROM:
+620B 60 00     ; ANIM 00
+620D 23        ; CLRA
+620E 00 3B     ; LII 3B
+6210 10 20 40  ; LIDP 2040
+6213 1F        ; FILD
+6214 10 28 40  ; LIDP 2840
+6217 1F        ; FILD
+6218 02 78     ; LIA 78
+621A 80        ; LP 00
+621B DB        ; EXAM
+621C 10 64 E2  ; LIDP 64E2  (ERRN)
+621F 57        ; LDD
+6220 67 00     ; CPIA 00
+6222 38 1A     ; JRZP NRB
+6224 02 D6     ; LIA D6  (lo(MERR-1))
+6226 03 62     ; LIB 62  (hi(MERR-1))
+6228 78 62 50  ; CALL 6250  (PSTR)
+622B 10 64 E2  ; LIDP 64E2  (ERRN)
+622E 57        ; LDD
+622F 74 30     ; ADIA 30
+6231 78 61 1B  ; CALL 611B  (PUTCH)
+6234 02 DD     ; LIA DD  (lo(MIN-1))
+6236 03 62     ; LIB 62  (hi(MIN-1))
+6238 78 62 50  ; CALL 6250  (PSTR)
+623B 2C 08     ; JRP NRL
+623D 02 E2     ; LIA E2  (lo(MBRK-1)) NRB:
+623F 03 62     ; LIB 62  (hi(MBRK-1))
+6241 78 62 50  ; CALL 6250  (PSTR)
+6244 78 62 5F  ; CALL 625F  (FINDL) NRL:
+6247 78 62 89  ; CALL 6289  (PN16)
+624A 78 61 68  ; CALL 6168  (HSTO)
+624D 79 61 95  ; JP 6195  (EXIT)
 ; Text from Y+1 up to a 0 byte
-6244 78 5F FA  ; CALL 5FFA  (SETY)  PSTR:
-6247 06        ; IY                 PS1:
-6248 57        ; LDD
-6249 67 00     ; CPIA 00
-624B 38 06     ; JRZP PS2
-624D 78 61 0F  ; CALL 610F  (PUTCH)
-6250 2D 0A     ; JRM PS1
-6252 37        ; RTN                PS2:
+6250 78 60 06  ; CALL 6006  (SETY)  PSTR:
+6253 06        ; IY                 PS1:
+6254 57        ; LDD
+6255 67 00     ; CPIA 00
+6257 38 06     ; JRZP PS2
+6259 78 61 1B  ; CALL 611B  (PUTCH)
+625C 2D 0A     ; JRM PS1
+625E 37        ; RTN                PS2:
 ; NUM = number of the line that holds ERRP (the ROM finds the line the same way)
-6253 94        ; LP 14              FINDL:
-6254 60 00     ; ANIM 00
-6256 95        ; LP 15
-6257 60 00     ; ANIM 00
-6259 10 66 19  ; LIDP 6619  (PSTART)
-625C 84        ; LP 04
-625D 1A        ; MVBD
-625E 24        ; IXL                FL1:
-625F 42        ; INCA
-6260 38 1B     ; JRZP FLX
-6262 43        ; DECA
-6263 95        ; LP 15
-6264 DB        ; EXAM
-6265 24        ; IXL
-6266 94        ; LP 14
-6267 DB        ; EXAM
-6268 24        ; IXL
-6269 03 00     ; LIB 00
-626B 84        ; LP 04
-626C 14        ; ADB
-626D 04        ; IX
-626E 82        ; LP 02
-626F 13 04     ; LIQ 04
-6271 0A        ; MVB
-6272 05        ; DX
-6273 10 64 E3  ; LIDP 64E3  (ERRP)
-6276 96        ; LP 16
-6277 1A        ; MVBD
-6278 96        ; LP 16
-6279 15        ; SBB
-627A 2B 1D     ; JRNCM FL1
-627C 37        ; RTN                FLX:
+625F 94        ; LP 14              FINDL:
+6260 60 00     ; ANIM 00
+6262 95        ; LP 15
+6263 60 00     ; ANIM 00
+6265 10 66 19  ; LIDP 6619  (PSTART)
+6268 84        ; LP 04
+6269 1A        ; MVBD
+626A 24        ; IXL                FL1:
+626B 42        ; INCA
+626C 38 1B     ; JRZP FLX
+626E 43        ; DECA
+626F 95        ; LP 15
+6270 DB        ; EXAM
+6271 24        ; IXL
+6272 94        ; LP 14
+6273 DB        ; EXAM
+6274 24        ; IXL
+6275 03 00     ; LIB 00
+6277 84        ; LP 04
+6278 14        ; ADB
+6279 04        ; IX
+627A 82        ; LP 02
+627B 13 04     ; LIQ 04
+627D 0A        ; MVB
+627E 05        ; DX
+627F 10 64 E3  ; LIDP 64E3  (ERRP)
+6282 96        ; LP 16
+6283 1A        ; MVBD
+6284 96        ; LP 16
+6285 15        ; SBB
+6286 2B 1D     ; JRNCM FL1
+6288 37        ; RTN                FLX:
 ; NUM in decimal without leading zeros
-627D 90        ; LP 10              PN16:
-627E 60 00     ; ANIM 00
-6280 02 C2     ; LIA C2  (lo(P10T-1))
-6282 03 62     ; LIB 62  (hi(P10T-1))
-6284 78 5F FA  ; CALL 5FFA  (SETY)
-6287 02 03     ; LIA 03
-6289 34        ; PUSH
-628A 06        ; IY                 PN1:
-628B 57        ; LDD
-628C 96        ; LP 16
-628D DB        ; EXAM
-628E 06        ; IY
-628F 57        ; LDD
-6290 97        ; LP 17
-6291 DB        ; EXAM
-6292 02 2F     ; LIA 2F
-6294 91        ; LP 11
-6295 DB        ; EXAM
-6296 91        ; LP 11              PN2:
-6297 70 01     ; ADIM 01
-6299 82        ; LP 02
-629A 13 16     ; LIQ 16  (DIV)
-629C 0A        ; MVB
-629D 94        ; LP 14
-629E 15        ; SBB
-629F 2B 0A     ; JRNCM PN2
-62A1 82        ; LP 02
-62A2 13 16     ; LIQ 16  (DIV)
-62A4 0A        ; MVB
-62A5 94        ; LP 14
-62A6 14        ; ADB
-62A7 91        ; LP 11
-62A8 59        ; LDM
-62A9 67 30     ; CPIA 30
-62AB 28 08     ; JRNZP PN3
-62AD 90        ; LP 10
-62AE 62 01     ; TSIM 01
-62B0 38 09     ; JRZP PN4
-62B2 02 30     ; LIA 30
-62B4 90        ; LP 10              PN3:
-62B5 61 01     ; ORIM 01
-62B7 78 61 0F  ; CALL 610F  (PUTCH)
-62BA 2F 31     ; LOOP PN1           PN4:
-62BC 94        ; LP 14
-62BD 59        ; LDM
-62BE 74 30     ; ADIA 30
-62C0 79 61 0F  ; JP 610F  (PUTCH)
+6289 90        ; LP 10              PN16:
+628A 60 00     ; ANIM 00
+628C 02 CE     ; LIA CE  (lo(P10T-1))
+628E 03 62     ; LIB 62  (hi(P10T-1))
+6290 78 60 06  ; CALL 6006  (SETY)
+6293 02 03     ; LIA 03
+6295 34        ; PUSH
+6296 06        ; IY                 PN1:
+6297 57        ; LDD
+6298 96        ; LP 16
+6299 DB        ; EXAM
+629A 06        ; IY
+629B 57        ; LDD
+629C 97        ; LP 17
+629D DB        ; EXAM
+629E 02 2F     ; LIA 2F
+62A0 91        ; LP 11
+62A1 DB        ; EXAM
+62A2 91        ; LP 11              PN2:
+62A3 70 01     ; ADIM 01
+62A5 82        ; LP 02
+62A6 13 16     ; LIQ 16  (DIV)
+62A8 0A        ; MVB
+62A9 94        ; LP 14
+62AA 15        ; SBB
+62AB 2B 0A     ; JRNCM PN2
+62AD 82        ; LP 02
+62AE 13 16     ; LIQ 16  (DIV)
+62B0 0A        ; MVB
+62B1 94        ; LP 14
+62B2 14        ; ADB
+62B3 91        ; LP 11
+62B4 59        ; LDM
+62B5 67 30     ; CPIA 30
+62B7 28 08     ; JRNZP PN3
+62B9 90        ; LP 10
+62BA 62 01     ; TSIM 01
+62BC 38 09     ; JRZP PN4
+62BE 02 30     ; LIA 30
+62C0 90        ; LP 10              PN3:
+62C1 61 01     ; ORIM 01
+62C3 78 61 1B  ; CALL 611B  (PUTCH)
+62C6 2F 31     ; LOOP PN1           PN4:
+62C8 94        ; LP 14
+62C9 59        ; LDM
+62CA 74 30     ; ADIA 30
+62CC 79 61 1B  ; JP 611B  (PUTCH)
 ; ==== tables ====
-62C3 10 27 E8 03 64 00 0A 00  ; P10T:
-62CB 45 52 52 4F 52 20 00  ; MERR:
-62D2 20 49 4E 20 00  ; MIN:
-62D7 42 52 45 41 4B 20 49 4E 20 00  ; MBRK:
+62CF 10 27 E8 03 64 00 0A 00  ; P10T:
+62D7 45 52 52 4F 52 20 00  ; MERR:
+62DE 20 49 4E 20 00  ; MIN:
+62E3 42 52 45 41 4B 20 49 4E 20 00  ; MBRK:
 ; ROM key number 00h-33h -> ASCII (as the ROM's INKEY$ without SHIFT). FFh: SHIFT, DEF, unused.
 ; Arrows: up 04, down 05, right 0E, left 0F. ENTER 0D, CL 02. FKEYIN patches only the low byte,
 ; so the table sits at the start of its own page.

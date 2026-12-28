@@ -7,7 +7,7 @@ machine-code interpreter runs it much faster than BASIC. The language is the sam
 PC-1251; this manual describes it for the PC-1261/1262, and the differences are collected in
 [Differences from the PC-1251 version](#differences-from-the-pc-1251-version).
 
-All numbers are **two hexadecimal digits**. There are 26 one-byte variables, a 134-byte array,
+All numbers are **hexadecimal**, 00-FF. There are 26 one-byte variables, a 134-byte array,
 a 240 x 7 dot screen (two LCD lines) and game commands for scrolling, overlay drawing with hit
 detection and reading several keys at once.
 
@@ -54,8 +54,13 @@ pcint2 reads it as a comment.
 
 ## Numbers and variables
 
-Numbers are always written with two hex digits: decimal 16 is `10`, decimal 10 is `0A`. A one-digit
-number such as `A=5` is error 1. Values are 00-FF and wrap around; `FF` can be used as -1.
+Numbers are hexadecimal, 00-FF, and wrap around. 0-9 may be written with one digit (`A=5` or
+`A=05`); everything else takes two: decimal 10 is `0A`, decimal 16 is `10` (`A=B` copies the
+variable B).
+
+A `-` may stand where an expression starts: `D=-1` is `D=FF`, `A=-B` is `A=00-B`. Adding FF
+subtracts 1. Inside an expression it does not negate: `B*-1` is read as `B*00-01` and always
+gives FF, without an error.
 
 The variables are A-Z, one byte each. They keep their values between runs, so start a program
 with `CLEAR`.
@@ -76,7 +81,8 @@ A05 BA+01 IF B>03 C02
 ```
 
 A variable A-F followed directly by 0-9 or A-F is read as a hex number: `BA C01` is `B=AC`
-followed by a stray `01` (error 1). Write `BA:C01`.
+followed by a stray `01` (error 1). Write `BA:C01`. The same goes for a one-digit number: `A=5:B=3`
+needs its `:` (`5B` would be one number), `A=05B=3` and `A=5K=3` do not. A space does not separate.
 
 ## Expressions
 
@@ -120,8 +126,9 @@ If the condition holds, the rest of the line runs; if not, everything up to the 
 
 - There must be a relation: `IF A THEN` is error 1, write `IF A<>00 THEN`.
 - `THEN` followed by a line number alone is not possible: write `THEN GOTO 30`.
-- `THEN` may be left out, but not when the right side is A-F and the next statement starts
-  with A-F (`IF A=D B=01` reads `DB` as a number).
+- `THEN` may be left out, but not when the right side ends in a variable A-F or a one-digit
+  number and the next statement starts with A-F (`IF A=D B=01` reads `DB` as a number, `IF A=5 B=1`
+  reads `5B`).
 - Values compare as unsigned 00-FF.
 
 ### NOT (else)
@@ -341,7 +348,7 @@ n and "expression" are values 00-FF; columns and patterns may be expressions too
 
 | Number | Cause |
 |---:|---|
-| 1 | syntax: one-digit number, parenthesis, IF without relation, RETURN without GOSUB |
+| 1 | syntax: parenthesis, IF without relation, RETURN without GOSUB |
 | 2 | division by 0 |
 | 4 | the line of `GOTO`/`GOSUB` does not exist |
 | 5 | GOSUB too deep |
@@ -386,7 +393,7 @@ about 4 ms.
 
 | Address | Contents |
 |---|---|
-| 5C00-62E0 | pcint2 (start: `CALL &5C00`) |
+| 5C00-62EC | pcint2 (start: `CALL &5C00`) |
 | 6300-6333 | key table of `INKEY$` |
 | 63C0-63FF | machine code called by `MEM` (an `RTN` is there; keep J=1 and return with RTN) |
 | 6400-6485 | array `00)`-`85)` |

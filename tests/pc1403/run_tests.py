@@ -71,11 +71,20 @@ LANG = [
      {"A": 0x11, "B": 0x22, "C": 0x33, "D": 0x44, "E": 0x55, "F": 0x66, "G": 0x77, "H": 0x88}),
     ("10 COS:DEG 59,12,34:DEG 76,56,78,9A:A=PEEK 59:B=PEEK 5A:C=PEEK 76:D=PEEK 77:END",
      {"A": 0x12, "B": 0x34, "C": 0x56, "D": 0x78}),
+    ("10 CLEAR:A=5:B=A+3:C=-1:D=A+C\n20 IF C=-1 THEN E=1\n30 F=-B:END",
+     {"A": 5, "B": 8, "C": 0xFF, "D": 4, "E": 1, "F": 0xF8}),
+    ("10 CLEAR:A=05B=3:A=5K=3:END", {"A": 5, "B": 3, "K": 3}),
+    ("10 CLEAR:I=1:I)=1,-1,2:A=1):B=2):C=3)+1:D=B*-1:END", {"A": 1, "B": 0xFF, "C": 3, "D": 0xFF}),
+    ("10 CLEAR:A=0-1:B=FF+2:C=9*9/3:D=5 AND 4 OR 8:E=0:END", {"A": 0xFF, "B": 1, "C": 0x1B, "D": 0xC, "E": 0}),
+    ("5 CLEAR:GOSUB 8:IF A>=7 THEN B=1\n6 IF A<8 THEN C=2:GOTO 9\n7 D=1\n8 A=7:RETURN\n9 E=6:END",
+     {"A": 7, "B": 1, "C": 2, "D": 0, "E": 6}),
+    ("10 CLEAR:COS:DEG 5,7,-1:A=PEEK 5:B=PEEK 6:FOR 3:C=C+1:NEXT:END", {"A": 7, "B": 0xFF, "C": 4}),
 ]
 
 ERRORS = [
+    ("10 A=5B=3:END", "ERROR 1 IN 10"),
     ("10 A=01\n20 GOTO 55\n30 END", "ERROR 4 IN 20"),
-    ("10 A=01\n20 B=02\n30 C=5:END", "ERROR 1 IN 30"),
+    ("10 A=01\n20 B=02\n30 C=(5:END", "ERROR 1 IN 30"),
     ("10 A=00\n20 B=05/A:END", "ERROR 2 IN 20"),
     ("10 GOSUB 10", "ERROR 5 IN 10"),
     ("10 RETURN", "ERROR 1 IN 10"),

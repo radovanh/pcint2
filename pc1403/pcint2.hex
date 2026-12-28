@@ -65,12 +65,12 @@ F141 1A        ; MVBD
 ; End of a line: FF ends the program; skip line number low byte and length
 F142 24        ; IXL                NEOL:
 F143 42        ; INCA
-F144 7E F6 54  ; JPZ F654  (EXIT)
+F144 7E F6 60  ; JPZ F660  (EXIT)
 F147 04        ; IX
 F148 04        ; IX
 ; Commands return here (PTC). BRK is checked here.
 F149 6B 08     ; TEST 08            XQ1:
-F14B 7C F6 63  ; JPNZ F663  (BRK)
+F14B 7C F6 6F  ; JPNZ F66F  (BRK)
 F14E 24        ; IXL                NEXT:
 ; Statement start: token, letter (assignment) or other
 F14F 67 5B     ; CPIA 5B            NEXTD:
@@ -137,16 +137,16 @@ F1B0 38 CC     ; JRZP HRET
 F1B2 69        ; DTC
 F1B3 22 F2 58
 F1B6 A3 F2 58
-F1B9 DE F5 32
-F1BC 96 F4 AC
-F1BF 94 F4 BA
+F1B9 DE F5 3E
+F1BC 96 F4 B8
+F1BF 94 F4 C6
 F1C2 D6 F2 0D
-F1C5 AF F6 42
-F1C8 C9 F6 36
-F1CB DA F6 27
-F1CE D8 F6 54
-F1D1 9B F4 67
-F1D4 C3 F4 64
+F1C5 AF F6 4E
+F1C8 C9 F6 42
+F1CB DA F6 33
+F1CE D8 F6 60
+F1D1 9B F4 73
+F1D4 C3 F4 70
 F1D7 F1 D9
 ; Commands that start with an expression: evaluate it into ACC, then choose
 F1D9 34        ; PUSH               WITH:
@@ -156,13 +156,13 @@ F1DE 05        ; DX
 F1DF 7A 07 F2 0D ; PTC 07,F20D  (HLET)
 F1E3 69        ; DTC
 F1E4 D5 F1 FB
-F1E7 CC F5 EE
-F1EA C4 F5 F7
-F1ED 9C F6 30
-F1F0 C5 F6 14
-F1F3 AB F4 DF
-F1F6 AC F4 DB
-F1F9 F6 6E
+F1E7 CC F5 FA
+F1EA C4 F6 03
+F1ED 9C F6 3C
+F1F0 C5 F6 20
+F1F3 AB F4 EB
+F1F6 AC F4 E7
+F1F9 F6 7A
 ; FOR n: one level. Remember X and the count
 F1FB 59        ; LDM                HFOR:
 F1FC BB        ; LP 3B
@@ -224,7 +224,7 @@ F24D 57        ; LDD
 F24E 67 D2     ; CPIA D2
 F250 28 05     ; JRNZP DXR
 F252 37        ; RTN
-F253 79 F6 6E  ; JP F66E  (ERR1)    IFER:
+F253 79 F6 7A  ; JP F67A  (ERR1)    IFER:
 F256 05        ; DX                 DXR:
 F257 37        ; RTN
 ; Skip to the next NOT or to the end of the line. 0D and A3h are the only ones with
@@ -250,7 +250,7 @@ F274 30        ; STP
 F275 13 04     ; LIQ 04
 F277 0A        ; MVB
 F278 2C 14     ; JRP GO1
-F27A 79 F6 65  ; JP F665  (ERR5)    ERR5J:
+F27A 79 F6 71  ; JP F671  (ERR5)    ERR5J:
 ; RETURN
 F27D BC        ; LP 3C              HRET:
 F27E 71 02     ; SBIM 02
@@ -340,7 +340,7 @@ F2E8 37        ; RTN
 F2E9 84        ; LP 04              GOE:
 F2EA 13 1C     ; LIQ 1C  (XSV)
 F2EC 0A        ; MVB
-F2ED 79 F6 68  ; JP F668  (ERR4)
+F2ED 79 F6 74  ; JP F674  (ERR4)
 ; ==== expressions ====
 ; Value in A and ACC, P = ACC, X and DP on the character after the expression.
 ; Strictly left to right, operators + - * / AND OR.
@@ -407,7 +407,7 @@ F34B 29 0B     ; JRNZM ML
 F34D 2D 54     ; JRM EV2
 F34F 78 F3 66  ; CALL F366  (OPND)  EDIV:
 F352 67 00     ; CPIA 00
-F354 7E F6 6B  ; JPZ F66B  (ERR2)
+F354 7E F6 77  ; JPZ F677  (ERR2)
 F357 78 F3 5E  ; CALL F35E  (DIVA)
 F35A DA        ; EXAB
 F35B DB        ; EXAM
@@ -423,7 +423,7 @@ F365 37        ; RTN
 ; Variable, var), 2-digit hex number, nn), "c", &x, ASC n, INKEY$, RND n, PEEK n
 F366 24        ; IXL                OPND:
 F367 67 5B     ; CPIA 5B            OPD:
-F369 2A 66     ; JRNCP FUNC
+F369 2A 72     ; JRNCP FUNC
 F36B 75 41     ; SBIA 41
 F36D 3A 29     ; JRCP NUMQ
 F36F 74 20     ; ADIA 20  (VARS)
@@ -455,7 +455,7 @@ F395 2C 0B     ; JRP SECOND
 ; Not a letter: digit (number), & or "
 F397 74 11     ; ADIA 11            NUMQ:
 F399 67 0A     ; CPIA 0A
-F39B 2A 28     ; JRNCP SPEC
+F39B 2A 30     ; JRNCP SPEC
 F39D 58        ; SWP
 F39E 8D        ; LP 0D
 F39F DB        ; EXAM
@@ -465,11 +465,11 @@ F3A3 67 0A     ; CPIA 0A
 F3A5 3A 09     ; JRCP LOW
 F3A7 75 11     ; SBIA 11
 F3A9 67 06     ; CPIA 06
-F3AB 2A 15     ; JRNCP OPER
+F3AB 2A 18     ; JRNCP ONE
 F3AD 74 0A     ; ADIA 0A
 F3AF 44        ; ADM                LOW:
 F3B0 24        ; IXL
-F3B1 67 29     ; CPIA 29
+F3B1 67 29     ; CPIA 29            NTEST:
 F3B3 59        ; LDM
 F3B4 38 02     ; JRZP AX
 F3B6 37        ; RTN
@@ -480,688 +480,699 @@ F3BB 10 FA 00  ; LIDP FA00  (ARR)   AX1:
 F3BE 57        ; LDD
 F3BF 04        ; IX
 F3C0 37        ; RTN
-F3C1 79 F6 6E  ; JP F66E  (ERR1)    OPER:
-F3C4 67 F6     ; CPIA F6            SPEC:
-F3C6 39 61     ; JRZM OPND
-F3C8 67 F2     ; CPIA F2
-F3CA 29 0A     ; JRNZM OPER
-F3CC 24        ; IXL
-F3CD 04        ; IX
-F3CE 04        ; IX
-F3CF 37        ; RTN
-F3D0 67 A4     ; CPIA A4            FUNC:
-F3D2 38 10     ; JRZP FKEY
-F3D4 67 AD     ; CPIA AD
-F3D6 38 30     ; JRZP FKEYIN
-F3D8 67 A0     ; CPIA A0
-F3DA 38 44     ; JRZP FRND
-F3DC 67 A7     ; CPIA A7
-F3DE 38 6B     ; JRZP FPEE
-F3E0 79 F6 6E  ; JP F66E  (ERR1)
+F3C1 79 F6 7A  ; JP F67A  (ERR1)    OPER:
+; One digit: move it to the low nibble of TMP; the character after it is still at DP
+F3C4 59        ; LDM                ONE:
+F3C5 58        ; SWP
+F3C6 DB        ; EXAM
+F3C7 57        ; LDD
+F3C8 2D 18     ; JRM NTEST
+; A "-" where an operand starts gives 0 without reading on, so the subtraction follows
+F3CA 23        ; CLRA               NEG:
+F3CB 37        ; RTN
+F3CC 67 FD     ; CPIA FD            SPEC:
+F3CE 39 05     ; JRZM NEG
+F3D0 67 F6     ; CPIA F6
+F3D2 39 6D     ; JRZM OPND
+F3D4 67 F2     ; CPIA F2
+F3D6 29 16     ; JRNZM OPER
+F3D8 24        ; IXL
+F3D9 04        ; IX
+F3DA 04        ; IX
+F3DB 37        ; RTN
+F3DC 67 A4     ; CPIA A4            FUNC:
+F3DE 38 10     ; JRZP FKEY
+F3E0 67 AD     ; CPIA AD
+F3E2 38 30     ; JRZP FKEYIN
+F3E4 67 A0     ; CPIA A0
+F3E6 38 44     ; JRZP FRND
+F3E8 67 A7     ; CPIA A7
+F3EA 38 6B     ; JRZP FPEE
+F3EC 79 F6 7A  ; JP F67A  (ERR1)
 ; ASC n (KEY of the PC-1251 version): 80h+m strobes matrix groups m (bits 0-6) through the key
 ; strobe register 3E00, n<80h strobes groups through port IA. Restores the strobe afterwards
-F3E3 78 F3 66  ; CALL F366  (OPND)  FKEY:
-F3E6 67 80     ; CPIA 80
-F3E8 3A 11     ; JRCP FK1
-F3EA 64 7F     ; ANIA 7F
-F3EC 10 3E 00  ; LIDP 3E00  (KSTRB)
-F3EF 52        ; STD
-F3F0 4E 10     ; WAIT 10
-F3F2 4C        ; INA
-F3F3 DA        ; EXAB
-F3F4 23        ; CLRA
-F3F5 52        ; STD
-F3F6 DA        ; EXAB
-F3F7 05        ; DX
-F3F8 04        ; IX
-F3F9 37        ; RTN
-F3FA 12 5C     ; LIP 5C             FK1:
-F3FC DB        ; EXAM
-F3FD 5D        ; OUTA
-F3FE DA        ; EXAB
-F3FF 4E 10     ; WAIT 10
-F401 4C        ; INA
+F3EF 78 F3 66  ; CALL F366  (OPND)  FKEY:
+F3F2 67 80     ; CPIA 80
+F3F4 3A 11     ; JRCP FK1
+F3F6 64 7F     ; ANIA 7F
+F3F8 10 3E 00  ; LIDP 3E00  (KSTRB)
+F3FB 52        ; STD
+F3FC 4E 10     ; WAIT 10
+F3FE 4C        ; INA
+F3FF DA        ; EXAB
+F400 23        ; CLRA
+F401 52        ; STD
 F402 DA        ; EXAB
-F403 DB        ; EXAM
-F404 5D        ; OUTA
-F405 DA        ; EXAB
-F406 37        ; RTN
+F403 05        ; DX
+F404 04        ; IX
+F405 37        ; RTN
+F406 12 5C     ; LIP 5C             FK1:
+F408 DB        ; EXAM
+F409 5D        ; OUTA
+F40A DA        ; EXAB
+F40B 4E 10     ; WAIT 10
+F40D 4C        ; INA
+F40E DA        ; EXAB
+F40F DB        ; EXAM
+F410 5D        ; OUTA
+F411 DA        ; EXAB
+F412 37        ; RTN
 ; INKEY$: ROM scan code -> ASCII (KTAB). No key, BRK or several keys give FFh
-F407 EE 68     ; CAL 0E68  (KEYSCN) FKEYIN:
-F409 2A 13     ; JRNCP FKX
-F40B 67 54     ; CPIA 54
-F40D 2A 0D     ; JRNCP FKN
-F40F 74 80     ; ADIA 80  (lo(KTAB))
-F411 10 F4 17  ; LIDP F417  (FKP+2)
-F414 52        ; STD
-F415 10 F9 80  ; LIDP F980  (KTAB)  FKP:
-F418 57        ; LDD
-F419 2C 03     ; JRP FKX
-F41B 02 FF     ; LIA FF             FKN:
-F41D 04        ; IX                 FKX:
-F41E 37        ; RTN
+F413 EE 68     ; CAL 0E68  (KEYSCN) FKEYIN:
+F415 2A 13     ; JRNCP FKX
+F417 67 54     ; CPIA 54
+F419 2A 0D     ; JRNCP FKN
+F41B 74 80     ; ADIA 80  (lo(KTAB))
+F41D 10 F4 23  ; LIDP F423  (FKP+2)
+F420 52        ; STD
+F421 10 F9 80  ; LIDP F980  (KTAB)  FKP:
+F424 57        ; LDD
+F425 2C 03     ; JRP FKX
+F427 02 FF     ; LIA FF             FKN:
+F429 04        ; IX                 FKX:
+F42A 37        ; RTN
 ; RND n: 0..n-1 (same algorithm as pcint2: mask, retry, 2 ms timer as entropy)
-F41F 78 F3 66  ; CALL F366  (OPND)  FRND:
-F422 43        ; DECA
-F423 8D        ; LP 0D
-F424 DB        ; EXAM
-F425 59        ; LDM
-F426 03 FF     ; LIB FF
-F428 D0        ; SC
-F429 DA        ; EXAB               RN1:
-F42A D2        ; SR
-F42B DA        ; EXAB
-F42C 5A        ; SL
-F42D 2B 05     ; JRNCM RN1
-F42F 93        ; LP 13              RN2:
-F430 59        ; LDM
-F431 58        ; SWP
-F432 6B 02     ; TEST 02
-F434 42        ; INCA               RN3:
-F435 6B 02     ; TEST 02
-F437 39 04     ; JRZM RN3
-F439 44        ; ADM
-F43A 92        ; LP 12
-F43B 70 71     ; ADIM 71
-F43D 59        ; LDM
-F43E 93        ; LP 13
-F43F 44        ; ADM
-F440 59        ; LDM
-F441 83        ; LP 03
-F442 DA        ; EXAB
-F443 46        ; ANMA
-F444 DA        ; EXAB
-F445 8D        ; LP 0D
-F446 C7        ; CPMA
-F447 3B 19     ; JRCM RN2
-F449 37        ; RTN
+F42B 78 F3 66  ; CALL F366  (OPND)  FRND:
+F42E 43        ; DECA
+F42F 8D        ; LP 0D
+F430 DB        ; EXAM
+F431 59        ; LDM
+F432 03 FF     ; LIB FF
+F434 D0        ; SC
+F435 DA        ; EXAB               RN1:
+F436 D2        ; SR
+F437 DA        ; EXAB
+F438 5A        ; SL
+F439 2B 05     ; JRNCM RN1
+F43B 93        ; LP 13              RN2:
+F43C 59        ; LDM
+F43D 58        ; SWP
+F43E 6B 02     ; TEST 02
+F440 42        ; INCA               RN3:
+F441 6B 02     ; TEST 02
+F443 39 04     ; JRZM RN3
+F445 44        ; ADM
+F446 92        ; LP 12
+F447 70 71     ; ADIM 71
+F449 59        ; LDM
+F44A 93        ; LP 13
+F44B 44        ; ADM
+F44C 59        ; LDM
+F44D 83        ; LP 03
+F44E DA        ; EXAB
+F44F 46        ; ANMA
+F450 DA        ; EXAB
+F451 8D        ; LP 0D
+F452 C7        ; CPMA
+F453 3B 19     ; JRCM RN2
+F455 37        ; RTN
 ; PEEK n: dot pattern of column n
-F44A 78 F3 66  ; CALL F366  (OPND)  FPEE:
-F44D 78 F4 54  ; CALL F454  (C2D)
-F450 57        ; LDD
-F451 05        ; DX
-F452 04        ; IX
-F453 37        ; RTN
+F456 78 F3 66  ; CALL F366  (OPND)  FPEE:
+F459 78 F4 60  ; CALL F460  (C2D)
+F45C 57        ; LDD
+F45D 05        ; DX
+F45E 04        ; IX
+F45F 37        ; RTN
 ; Column 00-77 -> DP = 3000h + MAP[column] (both LIDPs patched in their low byte)
-F454 10 F4 5A  ; LIDP F45A  (C2M+2) C2D:
-F457 52        ; STD
-F458 10 F9 00  ; LIDP F900  (MAP)   C2M:
-F45B 57        ; LDD
-F45C 10 F4 62  ; LIDP F462  (C2P+2)
-F45F 52        ; STD
-F460 10 30 00  ; LIDP 3000          C2P:
-F463 37        ; RTN
+F460 10 F4 66  ; LIDP F466  (C2M+2) C2D:
+F463 52        ; STD
+F464 10 F9 00  ; LIDP F900  (MAP)   C2M:
+F467 57        ; LDD
+F468 10 F4 6E  ; LIDP F46E  (C2P+2)
+F46B 52        ; STD
+F46C 10 30 00  ; LIDP 3000          C2P:
+F46F 37        ; RTN
 ; ==== drawing ====
-F464 8E        ; LP 0E              HGRA:
-F465 61 01     ; ORIM 01
-F467 78 F2 F4  ; CALL F2F4  (EVAL)  HDEG:
-F46A 80        ; LP 00
-F46B DB        ; EXAM
-F46C 57        ; LDD
-F46D 2C 09     ; JRP DG1
-F46F 78 F2 F4  ; CALL F2F4  (EVAL)  DGR:
-F472 78 F4 80  ; CALL F480  (PUT)
-F475 05        ; DX
-F476 24        ; IXL
-F477 67 2C     ; CPIA 2C            DG1:
-F479 39 0B     ; JRZM DGR
-F47B 8E        ; LP 0E
-F47C 60 00     ; ANIM 00
-F47E 05        ; DX
-F47F 37        ; RTN
+F470 8E        ; LP 0E              HGRA:
+F471 61 01     ; ORIM 01
+F473 78 F2 F4  ; CALL F2F4  (EVAL)  HDEG:
+F476 80        ; LP 00
+F477 DB        ; EXAM
+F478 57        ; LDD
+F479 2C 09     ; JRP DG1
+F47B 78 F2 F4  ; CALL F2F4  (EVAL)  DGR:
+F47E 78 F4 8C  ; CALL F48C  (PUT)
+F481 05        ; DX
+F482 24        ; IXL
+F483 67 2C     ; CPIA 2C            DG1:
+F485 39 0B     ; JRZM DGR
+F487 8E        ; LP 0E
+F488 60 00     ; ANIM 00
+F48A 05        ; DX
+F48B 37        ; RTN
 ; Draw pattern A at column I and advance I. Columns 78h+ are dropped (C2D inlined for speed).
 ; GRAD: new = old XOR pattern, W |= old AND pattern
-F480 8D        ; LP 0D              PUT:
-F481 DB        ; EXAM
-F482 80        ; LP 00
-F483 59        ; LDM
-F484 67 78     ; CPIA 78
-F486 2A 24     ; JRNCP PUR
-F488 40        ; INCI
-F489 10 F4 8F  ; LIDP F48F  (PUM+2)
-F48C 52        ; STD
-F48D 10 F9 00  ; LIDP F900  (MAP)   PUM:
-F490 57        ; LDD
-F491 10 F4 97  ; LIDP F497  (PUA+2)
-F494 52        ; STD
-F495 10 30 00  ; LIDP 3000          PUA:
-F498 8E        ; LP 0E              PUG:
-F499 62 01     ; TSIM 01
-F49B 38 0D     ; JRZP PU2
-F49D 8D        ; LP 0D
-F49E 59        ; LDM
-F49F DA        ; EXAB
-F4A0 57        ; LDD
-F4A1 83        ; LP 03
-F4A2 46        ; ANMA
-F4A3 8D        ; LP 0D
-F4A4 47        ; ORMA
-F4A5 DA        ; EXAB
-F4A6 45        ; SBM
-F4A7 B6        ; LP 36
-F4A8 47        ; ORMA
-F4A9 8D        ; LP 0D              PU2:
-F4AA 53        ; MVDM
-F4AB 37        ; RTN                PUR:
+F48C 8D        ; LP 0D              PUT:
+F48D DB        ; EXAM
+F48E 80        ; LP 00
+F48F 59        ; LDM
+F490 67 78     ; CPIA 78
+F492 2A 24     ; JRNCP PUR
+F494 40        ; INCI
+F495 10 F4 9B  ; LIDP F49B  (PUM+2)
+F498 52        ; STD
+F499 10 F9 00  ; LIDP F900  (MAP)   PUM:
+F49C 57        ; LDD
+F49D 10 F4 A3  ; LIDP F4A3  (PUA+2)
+F4A0 52        ; STD
+F4A1 10 30 00  ; LIDP 3000          PUA:
+F4A4 8E        ; LP 0E              PUG:
+F4A5 62 01     ; TSIM 01
+F4A7 38 0D     ; JRZP PU2
+F4A9 8D        ; LP 0D
+F4AA 59        ; LDM
+F4AB DA        ; EXAB
+F4AC 57        ; LDD
+F4AD 83        ; LP 03
+F4AE 46        ; ANMA
+F4AF 8D        ; LP 0D
+F4B0 47        ; ORMA
+F4B1 DA        ; EXAB
+F4B2 45        ; SBM
+F4B3 B6        ; LP 36
+F4B4 47        ; ORMA
+F4B5 8D        ; LP 0D              PU2:
+F4B6 53        ; MVDM
+F4B7 37        ; RTN                PUR:
 ; COS: clear the screen (the two 60-byte runs 3000-303B and 3040-307B, not the symbol bytes)
-F4AC 23        ; CLRA               HCOS:
-F4AD 00 3B     ; LII 3B
-F4AF 10 30 00  ; LIDP 3000
-F4B2 1F        ; FILD
-F4B3 10 30 40  ; LIDP 3040
-F4B6 1F        ; FILD
-F4B7 BA        ; LP 3A
-F4B8 DB        ; EXAM
-F4B9 37        ; RTN
+F4B8 23        ; CLRA               HCOS:
+F4B9 00 3B     ; LII 3B
+F4BB 10 30 00  ; LIDP 3000
+F4BE 1F        ; FILD
+F4BF 10 30 40  ; LIDP 3040
+F4C2 1F        ; FILD
+F4C3 BA        ; LP 3A
+F4C4 DB        ; EXAM
+F4C5 37        ; RTN
 ; SQR: invert the screen
-F4BA 02 FF     ; LIA FF             HSQR:
-F4BC 03 2F     ; LIB 2F
-F4BE 78 F4 C5  ; CALL F4C5  (SQY)
-F4C1 02 3F     ; LIA 3F
-F4C3 03 30     ; LIB 30
-F4C5 78 F4 D5  ; CALL F4D5  (SETY)  SQY:
-F4C8 02 3B     ; LIA 3B
-F4CA 34        ; PUSH
-F4CB 83        ; LP 03
-F4CC 06        ; IY                 SQ2:
-F4CD 57        ; LDD
-F4CE 03 FF     ; LIB FF
-F4D0 45        ; SBM
-F4D1 53        ; MVDM
-F4D2 2F 07     ; LOOP SQ2
-F4D4 37        ; RTN
+F4C6 02 FF     ; LIA FF             HSQR:
+F4C8 03 2F     ; LIB 2F
+F4CA 78 F4 D1  ; CALL F4D1  (SQY)
+F4CD 02 3F     ; LIA 3F
+F4CF 03 30     ; LIB 30
+F4D1 78 F4 E1  ; CALL F4E1  (SETY)  SQY:
+F4D4 02 3B     ; LIA 3B
+F4D6 34        ; PUSH
+F4D7 83        ; LP 03
+F4D8 06        ; IY                 SQ2:
+F4D9 57        ; LDD
+F4DA 03 FF     ; LIB FF
+F4DC 45        ; SBM
+F4DD 53        ; MVDM
+F4DE 2F 07     ; LOOP SQ2
+F4E0 37        ; RTN
 ; Y = BA
-F4D5 86        ; LP 06              SETY:
-F4D6 DB        ; EXAM
-F4D7 87        ; LP 07
-F4D8 DA        ; EXAB
-F4D9 DB        ; EXAM
-F4DA 37        ; RTN
+F4E1 86        ; LP 06              SETY:
+F4E2 DB        ; EXAM
+F4E3 87        ; LP 07
+F4E4 DA        ; EXAB
+F4E5 DB        ; EXAM
+F4E6 37        ; RTN
 ; RIGHT$ n / LEFT$ n: the line moves one dot, n enters at the left / right. The runs of LCD RAM
 ; are walked in column order (RTAB) or backwards (LTAB); each byte takes the one before it.
-F4DB 02 A8     ; LIA A8  (lo(RTAB-1)) HRIG:
-F4DD 2C 03     ; JRP SCR
-F4DF 02 C1     ; LIA C1  (lo(LTAB-1)) HLEF:
-F4E1 9E        ; LP 1E              SCR:
-F4E2 13 04     ; LIQ 04
-F4E4 0A        ; MVB
-F4E5 84        ; LP 04
-F4E6 DB        ; EXAM
-F4E7 85        ; LP 05
-F4E8 02 F7     ; LIA F7  (hi(RTAB))
-F4EA DB        ; EXAM
-F4EB 8C        ; LP 0C
-F4EC 59        ; LDM
-F4ED 8D        ; LP 0D
-F4EE DB        ; EXAM
+F4E7 02 B4     ; LIA B4  (lo(RTAB-1)) HRIG:
+F4E9 2C 03     ; JRP SCR
+F4EB 02 CD     ; LIA CD  (lo(LTAB-1)) HLEF:
+F4ED 9E        ; LP 1E              SCR:
+F4EE 13 04     ; LIQ 04
+F4F0 0A        ; MVB
+F4F1 84        ; LP 04
+F4F2 DB        ; EXAM
+F4F3 85        ; LP 05
+F4F4 02 F7     ; LIA F7  (hi(RTAB))
+F4F6 DB        ; EXAM
+F4F7 8C        ; LP 0C
+F4F8 59        ; LDM
+F4F9 8D        ; LP 0D
+F4FA DB        ; EXAM
 ; table row: pairs-1 (FFh ends), Y low, Y high, flags (bit 0: run goes down, bit 1: one byte more
 ; before the pairs). A carries the byte pushed out; ACC and A take turns, so no exchange is needed
-F4EF 24        ; IXL                SC1:
-F4F0 67 FF     ; CPIA FF
-F4F2 38 3A     ; JRZP SCX
-F4F4 34        ; PUSH
-F4F5 24        ; IXL
-F4F6 86        ; LP 06
-F4F7 DB        ; EXAM
-F4F8 24        ; IXL
-F4F9 87        ; LP 07
-F4FA DB        ; EXAM
-F4FB 24        ; IXL
-F4FC 8F        ; LP 0F
-F4FD DB        ; EXAM
-F4FE 8D        ; LP 0D
-F4FF 59        ; LDM
-F500 8F        ; LP 0F
-F501 62 01     ; TSIM 01
-F503 28 14     ; JRNZP SDN
-F505 62 02     ; TSIM 02
-F507 8C        ; LP 0C
-F508 38 05     ; JRZP SU1
-F50A 06        ; IY
-F50B 55        ; MVMD
-F50C 52        ; STD
-F50D 59        ; LDM
-F50E 06        ; IY                 SU1:
-F50F 55        ; MVMD
-F510 52        ; STD
-F511 06        ; IY
-F512 57        ; LDD
-F513 53        ; MVDM
-F514 2F 07     ; LOOP SU1
-F516 2C 12     ; JRP SCE
-F518 62 02     ; TSIM 02            SDN:
-F51A 8C        ; LP 0C
-F51B 38 05     ; JRZP SD1
-F51D 07        ; DY
-F51E 55        ; MVMD
-F51F 52        ; STD
-F520 59        ; LDM
-F521 07        ; DY                 SD1:
-F522 55        ; MVMD
-F523 52        ; STD
-F524 07        ; DY
-F525 57        ; LDD
-F526 53        ; MVDM
-F527 2F 07     ; LOOP SD1
-F529 8D        ; LP 0D              SCE:
-F52A DB        ; EXAM
-F52B 2D 3D     ; JRM SC1
-F52D 84        ; LP 04              SCX:
-F52E 13 1E     ; LIQ 1E  (XPC)
-F530 0A        ; MVB
-F531 37        ; RTN
+F4FB 24        ; IXL                SC1:
+F4FC 67 FF     ; CPIA FF
+F4FE 38 3A     ; JRZP SCX
+F500 34        ; PUSH
+F501 24        ; IXL
+F502 86        ; LP 06
+F503 DB        ; EXAM
+F504 24        ; IXL
+F505 87        ; LP 07
+F506 DB        ; EXAM
+F507 24        ; IXL
+F508 8F        ; LP 0F
+F509 DB        ; EXAM
+F50A 8D        ; LP 0D
+F50B 59        ; LDM
+F50C 8F        ; LP 0F
+F50D 62 01     ; TSIM 01
+F50F 28 14     ; JRNZP SDN
+F511 62 02     ; TSIM 02
+F513 8C        ; LP 0C
+F514 38 05     ; JRZP SU1
+F516 06        ; IY
+F517 55        ; MVMD
+F518 52        ; STD
+F519 59        ; LDM
+F51A 06        ; IY                 SU1:
+F51B 55        ; MVMD
+F51C 52        ; STD
+F51D 06        ; IY
+F51E 57        ; LDD
+F51F 53        ; MVDM
+F520 2F 07     ; LOOP SU1
+F522 2C 12     ; JRP SCE
+F524 62 02     ; TSIM 02            SDN:
+F526 8C        ; LP 0C
+F527 38 05     ; JRZP SD1
+F529 07        ; DY
+F52A 55        ; MVMD
+F52B 52        ; STD
+F52C 59        ; LDM
+F52D 07        ; DY                 SD1:
+F52E 55        ; MVMD
+F52F 52        ; STD
+F530 07        ; DY
+F531 57        ; LDD
+F532 53        ; MVDM
+F533 2F 07     ; LOOP SD1
+F535 8D        ; LP 0D              SCE:
+F536 DB        ; EXAM
+F537 2D 3D     ; JRM SC1
+F539 84        ; LP 04              SCX:
+F53A 13 1E     ; LIQ 1E  (XPC)
+F53C 0A        ; MVB
+F53D 37        ; RTN
 ; ==== text ====
 ; PRINT "text", n (3 decimal digits), &n (2 hex digits), CHR$ n, joined with ";"
-F532 BA        ; LP 3A              HPRI:
-F533 59        ; LDM
-F534 80        ; LP 00
-F535 DB        ; EXAM
-F536 24        ; IXL                PR1:
-F537 67 22     ; CPIA 22
-F539 38 2F     ; JRZP PRS
-F53B 67 26     ; CPIA 26
-F53D 38 41     ; JRZP PRH
-F53F 67 A8     ; CPIA A8
-F541 38 35     ; JRZP PRC
-F543 67 0D     ; CPIA 0D
-F545 38 42     ; JRZP PRK
-F547 67 3A     ; CPIA 3A
-F549 38 3E     ; JRZP PRK
-F54B 78 F2 F5  ; CALL F2F5  (EVALD)
-F54E 02 20     ; LIA 20
-F550 90        ; LP 10
-F551 DB        ; EXAM
-F552 02 64     ; LIA 64
-F554 78 F5 8E  ; CALL F58E  (PRD)
-F557 02 0A     ; LIA 0A
-F559 78 F5 8E  ; CALL F58E  (PRD)
-F55C 8C        ; LP 0C              PRLAST:
-F55D 59        ; LDM
-F55E 78 F5 A3  ; CALL F5A3  (DIG)
-F561 05        ; DX                 PRE:
-F562 24        ; IXL                PRE0:
-F563 67 3B     ; CPIA 3B
-F565 39 30     ; JRZM PR1
-F567 05        ; DX
-F568 37        ; RTN
-F569 24        ; IXL                PRS:
-F56A 67 22     ; CPIA 22
-F56C 39 0B     ; JRZM PRE0
-F56E 67 0D     ; CPIA 0D
-F570 38 1B     ; JRZP DXR2
-F572 78 F5 AD  ; CALL F5AD  (PUTCH)
-F575 2D 0D     ; JRM PRS
-F577 78 F2 F4  ; CALL F2F4  (EVAL)  PRC:
-F57A 78 F5 AD  ; CALL F5AD  (PUTCH)
-F57D 2D 1D     ; JRM PRE
-F57F 78 F2 F4  ; CALL F2F4  (EVAL)  PRH:
-F582 58        ; SWP
-F583 78 F5 A3  ; CALL F5A3  (DIG)
-F586 2D 2B     ; JRM PRLAST
+F53E BA        ; LP 3A              HPRI:
+F53F 59        ; LDM
+F540 80        ; LP 00
+F541 DB        ; EXAM
+F542 24        ; IXL                PR1:
+F543 67 22     ; CPIA 22
+F545 38 2F     ; JRZP PRS
+F547 67 26     ; CPIA 26
+F549 38 41     ; JRZP PRH
+F54B 67 A8     ; CPIA A8
+F54D 38 35     ; JRZP PRC
+F54F 67 0D     ; CPIA 0D
+F551 38 42     ; JRZP PRK
+F553 67 3A     ; CPIA 3A
+F555 38 3E     ; JRZP PRK
+F557 78 F2 F5  ; CALL F2F5  (EVALD)
+F55A 02 20     ; LIA 20
+F55C 90        ; LP 10
+F55D DB        ; EXAM
+F55E 02 64     ; LIA 64
+F560 78 F5 9A  ; CALL F59A  (PRD)
+F563 02 0A     ; LIA 0A
+F565 78 F5 9A  ; CALL F59A  (PRD)
+F568 8C        ; LP 0C              PRLAST:
+F569 59        ; LDM
+F56A 78 F5 AF  ; CALL F5AF  (DIG)
+F56D 05        ; DX                 PRE:
+F56E 24        ; IXL                PRE0:
+F56F 67 3B     ; CPIA 3B
+F571 39 30     ; JRZM PR1
+F573 05        ; DX
+F574 37        ; RTN
+F575 24        ; IXL                PRS:
+F576 67 22     ; CPIA 22
+F578 39 0B     ; JRZM PRE0
+F57A 67 0D     ; CPIA 0D
+F57C 38 1B     ; JRZP DXR2
+F57E 78 F5 B9  ; CALL F5B9  (PUTCH)
+F581 2D 0D     ; JRM PRS
+F583 78 F2 F4  ; CALL F2F4  (EVAL)  PRC:
+F586 78 F5 B9  ; CALL F5B9  (PUTCH)
+F589 2D 1D     ; JRM PRE
+F58B 78 F2 F4  ; CALL F2F4  (EVAL)  PRH:
+F58E 58        ; SWP
+F58F 78 F5 AF  ; CALL F5AF  (DIG)
+F592 2D 2B     ; JRM PRLAST
 ; A ";" at the end keeps the advanced cursor
-F588 80        ; LP 00              PRK:
-F589 59        ; LDM
-F58A BA        ; LP 3A
-F58B DB        ; EXAM
-F58C 05        ; DX                 DXR2:
-F58D 37        ; RTN
+F594 80        ; LP 00              PRK:
+F595 59        ; LDM
+F596 BA        ; LP 3A
+F597 DB        ; EXAM
+F598 05        ; DX                 DXR2:
+F599 37        ; RTN
 ; One decimal digit, a leading 0 printed as IFD
-F58E 78 F3 5E  ; CALL F35E  (DIVA)  PRD:
-F591 44        ; ADM
-F592 DA        ; EXAB
-F593 90        ; LP 10
-F594 74 30     ; ADIA 30
-F596 67 30     ; CPIA 30
-F598 28 04     ; JRNZP PRD1
-F59A 59        ; LDM
-F59B 2C 11     ; JRP PUTCH
-F59D 60 00     ; ANIM 00            PRD1:
-F59F 70 30     ; ADIM 30
-F5A1 2C 0B     ; JRP PUTCH
+F59A 78 F3 5E  ; CALL F35E  (DIVA)  PRD:
+F59D 44        ; ADM
+F59E DA        ; EXAB
+F59F 90        ; LP 10
+F5A0 74 30     ; ADIA 30
+F5A2 67 30     ; CPIA 30
+F5A4 28 04     ; JRNZP PRD1
+F5A6 59        ; LDM
+F5A7 2C 11     ; JRP PUTCH
+F5A9 60 00     ; ANIM 00            PRD1:
+F5AB 70 30     ; ADIM 30
+F5AD 2C 0B     ; JRP PUTCH
 ; Low nibble as a hex digit
-F5A3 64 0F     ; ANIA 0F            DIG:
-F5A5 74 30     ; ADIA 30
-F5A7 67 3A     ; CPIA 3A
-F5A9 3A 03     ; JRCP PUTCH
-F5AB 74 07     ; ADIA 07
+F5AF 64 0F     ; ANIA 0F            DIG:
+F5B1 74 30     ; ADIA 30
+F5B3 67 3A     ; CPIA 3A
+F5B5 3A 03     ; JRCP PUTCH
+F5B7 74 07     ; ADIA 07
 ; Character A at column I (5 columns): glyph from ROM bank 1 at 4100h + 5 x (A - 20h), read
 ; backwards (the table stores the right column first). Codes outside 20h-7Fh print a space. X kept
-F5AD 9E        ; LP 1E              PUTCH:
-F5AE 13 04     ; LIQ 04
-F5B0 0A        ; MVB
-F5B1 75 20     ; SBIA 20
-F5B3 2A 02     ; JRNCP PCH1
-F5B5 23        ; CLRA
-F5B6 67 60     ; CPIA 60            PCH1:
-F5B8 3A 02     ; JRCP PCH2
-F5BA 23        ; CLRA
-F5BB 84        ; LP 04              PCH2:
-F5BC DB        ; EXAM
-F5BD 85        ; LP 05
-F5BE 60 00     ; ANIM 00
-F5C0 84        ; LP 04
-F5C1 59        ; LDM
-F5C2 03 00     ; LIB 00
-F5C4 D1        ; RC
-F5C5 5A        ; SL
-F5C6 5A        ; SL
-F5C7 2A 03     ; JRNCP PCH3
-F5C9 03 01     ; LIB 01
-F5CB 84        ; LP 04              PCH3:
-F5CC 14        ; ADB
-F5CD 02 05     ; LIA 05
-F5CF 03 41     ; LIB 41
-F5D1 84        ; LP 04
-F5D2 14        ; ADB
-F5D3 10 3C 00  ; LIDP 3C00  (BANK)
-F5D6 57        ; LDD
-F5D7 34        ; PUSH
-F5D8 02 01     ; LIA 01
-F5DA 52        ; STD
-F5DB 02 04     ; LIA 04
-F5DD 34        ; PUSH
-F5DE 25        ; DXL                PC1:
-F5DF 78 F4 80  ; CALL F480  (PUT)
-F5E2 2F 05     ; LOOP PC1
-F5E4 5B        ; POP
-F5E5 10 3C 00  ; LIDP 3C00  (BANK)
-F5E8 52        ; STD
-F5E9 84        ; LP 04
-F5EA 13 1E     ; LIQ 1E  (XPC)
-F5EC 0A        ; MVB
-F5ED 37        ; RTN
+F5B9 9E        ; LP 1E              PUTCH:
+F5BA 13 04     ; LIQ 04
+F5BC 0A        ; MVB
+F5BD 75 20     ; SBIA 20
+F5BF 2A 02     ; JRNCP PCH1
+F5C1 23        ; CLRA
+F5C2 67 60     ; CPIA 60            PCH1:
+F5C4 3A 02     ; JRCP PCH2
+F5C6 23        ; CLRA
+F5C7 84        ; LP 04              PCH2:
+F5C8 DB        ; EXAM
+F5C9 85        ; LP 05
+F5CA 60 00     ; ANIM 00
+F5CC 84        ; LP 04
+F5CD 59        ; LDM
+F5CE 03 00     ; LIB 00
+F5D0 D1        ; RC
+F5D1 5A        ; SL
+F5D2 5A        ; SL
+F5D3 2A 03     ; JRNCP PCH3
+F5D5 03 01     ; LIB 01
+F5D7 84        ; LP 04              PCH3:
+F5D8 14        ; ADB
+F5D9 02 05     ; LIA 05
+F5DB 03 41     ; LIB 41
+F5DD 84        ; LP 04
+F5DE 14        ; ADB
+F5DF 10 3C 00  ; LIDP 3C00  (BANK)
+F5E2 57        ; LDD
+F5E3 34        ; PUSH
+F5E4 02 01     ; LIA 01
+F5E6 52        ; STD
+F5E7 02 04     ; LIA 04
+F5E9 34        ; PUSH
+F5EA 25        ; DXL                PC1:
+F5EB 78 F4 8C  ; CALL F48C  (PUT)
+F5EE 2F 05     ; LOOP PC1
+F5F0 5B        ; POP
+F5F1 10 3C 00  ; LIDP 3C00  (BANK)
+F5F4 52        ; STD
+F5F5 84        ; LP 04
+F5F6 13 1E     ; LIQ 1E  (XPC)
+F5F8 0A        ; MVB
+F5F9 37        ; RTN
 ; CALL n: PRINT cursor = 5n (00-17)
-F5EE 59        ; LDM                HCAL:
-F5EF BA        ; LP 3A
-F5F0 DB        ; EXAM
-F5F1 59        ; LDM
-F5F2 D1        ; RC
-F5F3 5A        ; SL
-F5F4 5A        ; SL
-F5F5 44        ; ADM
-F5F6 37        ; RTN
+F5FA 59        ; LDM                HCAL:
+F5FB BA        ; LP 3A
+F5FC DB        ; EXAM
+F5FD 59        ; LDM
+F5FE D1        ; RC
+F5FF 5A        ; SL
+F600 5A        ; SL
+F601 44        ; ADM
+F602 37        ; RTN
 ; ==== sound, time, keys ====
 ; BEEP pitch,length: half periods timed by FILD on the ROM area (writes are ignored)
-F5F7 04        ; IX                 HBEE:
-F5F8 59        ; LDM
-F5F9 80        ; LP 00
-F5FA DB        ; EXAM
-F5FB 78 F2 F4  ; CALL F2F4  (EVAL)
-F5FE 34        ; PUSH
-F5FF 10 00 00  ; LIDP 0000  (0)     BE1:
-F602 02 51     ; LIA 51
-F604 12 5F     ; LIP 5F
+F603 04        ; IX                 HBEE:
+F604 59        ; LDM
+F605 80        ; LP 00
 F606 DB        ; EXAM
-F607 DF        ; OUTC
-F608 1F        ; FILD
-F609 02 41     ; LIA 41
-F60B 12 5F     ; LIP 5F
-F60D DB        ; EXAM
-F60E DF        ; OUTC
-F60F 1F        ; FILD
-F610 2F 12     ; LOOP BE1
-F612 05        ; DX
-F613 37        ; RTN
+F607 78 F2 F4  ; CALL F2F4  (EVAL)
+F60A 34        ; PUSH
+F60B 10 00 00  ; LIDP 0000  (0)     BE1:
+F60E 02 51     ; LIA 51
+F610 12 5F     ; LIP 5F
+F612 DB        ; EXAM
+F613 DF        ; OUTC
+F614 1F        ; FILD
+F615 02 41     ; LIA 41
+F617 12 5F     ; LIP 5F
+F619 DB        ; EXAM
+F61A DF        ; OUTC
+F61B 1F        ; FILD
+F61C 2F 12     ; LOOP BE1
+F61E 05        ; DX
+F61F 37        ; RTN
 ; WAIT n: n x 4 ms (two 2 ms timer ticks), BRK works while waiting
-F614 59        ; LDM                HWAI:
-F615 34        ; PUSH
-F616 2C 09     ; JRP WA2
-F618 6B 02     ; TEST 02            WA1:
-F61A 39 03     ; JRZM WA1
-F61C 6B 02     ; TEST 02            WA1B:
-F61E 39 03     ; JRZM WA1B
-F620 6B 08     ; TEST 08            WA2:
-F622 28 40     ; JRNZP BRK
-F624 2F 0D     ; LOOP WA1
-F626 37        ; RTN
+F620 59        ; LDM                HWAI:
+F621 34        ; PUSH
+F622 2C 09     ; JRP WA2
+F624 6B 02     ; TEST 02            WA1:
+F626 39 03     ; JRZM WA1
+F628 6B 02     ; TEST 02            WA1B:
+F62A 39 03     ; JRZM WA1B
+F62C 6B 08     ; TEST 08            WA2:
+F62E 28 40     ; JRNZP BRK
+F630 2F 0D     ; LOOP WA1
+F632 37        ; RTN
 ; STOP: wait until all keys are up, then for a key
-F627 EE 68     ; CAL 0E68  (KEYSCN) HSTO:
-F629 3B 03     ; JRCM HSTO
-F62B EE 68     ; CAL 0E68  (KEYSCN) STO1:
-F62D 2B 03     ; JRNCM STO1
-F62F 37        ; RTN
+F633 EE 68     ; CAL 0E68  (KEYSCN) HSTO:
+F635 3B 03     ; JRCM HSTO
+F637 EE 68     ; CAL 0E68  (KEYSCN) STO1:
+F639 2B 03     ; JRNCM STO1
+F63B 37        ; RTN
 ; DMS n: X,Y,Z as a 6-digit decimal number, add n (BCD)
-F630 59        ; LDM                HDMS:
-F631 B9        ; LP 39
-F632 00 02     ; LII 02
-F634 0C        ; ADN
-F635 37        ; RTN
-; CLEAR: array and variables to 0
-F636 23        ; CLRA               HCLE:
-F637 10 FA 00  ; LIDP FA00  (ARR)
-F63A 00 85     ; LII 85
-F63C 1F        ; FILD
-F63D A0        ; LP 20
-F63E 00 19     ; LII 19
-F640 1E        ; FILM
+F63C 59        ; LDM                HDMS:
+F63D B9        ; LP 39
+F63E 00 02     ; LII 02
+F640 0C        ; ADN
 F641 37        ; RTN
+; CLEAR: array and variables to 0
+F642 23        ; CLRA               HCLE:
+F643 10 FA 00  ; LIDP FA00  (ARR)
+F646 00 85     ; LII 85
+F648 1F        ; FILD
+F649 A0        ; LP 20
+F64A 00 19     ; LII 19
+F64C 1E        ; FILM
+F64D 37        ; RTN
 ; MEM: call the machine code at USR (variables at internal 20h-39h, array at ARR)
-F642 84        ; LP 04              HCOM:
-F643 59        ; LDM
-F644 34        ; PUSH
-F645 85        ; LP 05
-F646 59        ; LDM
-F647 34        ; PUSH
-F648 78 F9 E0  ; CALL F9E0  (USR)
-F64B 01 01     ; LIJ 01
-F64D 5B        ; POP
-F64E 85        ; LP 05
-F64F DB        ; EXAM
-F650 5B        ; POP
-F651 84        ; LP 04
-F652 DB        ; EXAM
-F653 37        ; RTN
+F64E 84        ; LP 04              HCOM:
+F64F 59        ; LDM
+F650 34        ; PUSH
+F651 85        ; LP 05
+F652 59        ; LDM
+F653 34        ; PUSH
+F654 78 F9 E0  ; CALL F9E0  (USR)
+F657 01 01     ; LIJ 01
+F659 5B        ; POP
+F65A 85        ; LP 05
+F65B DB        ; EXAM
+F65C 5B        ; POP
+F65D 84        ; LP 04
+F65E DB        ; EXAM
+F65F 37        ; RTN
 ; ==== leaving ====
-F654 01 01     ; LIJ 01             EXIT:
-F656 10 FA E0  ; LIDP FAE0  (SAVR)
-F659 57        ; LDD
-F65A 32        ; STR
-F65B 10 FA 86  ; LIDP FA86  (BUF)
-F65E 82        ; LP 02
-F65F 00 59     ; LII 59
-F661 19        ; EXWD
-F662 37        ; RTN
+F660 01 01     ; LIJ 01             EXIT:
+F662 10 FA E0  ; LIDP FAE0  (SAVR)
+F665 57        ; LDD
+F666 32        ; STR
+F667 10 FA 86  ; LIDP FA86  (BUF)
+F66A 82        ; LP 02
+F66B 00 59     ; LII 59
+F66D 19        ; EXWD
+F66E 37        ; RTN
 ; BRK: number 0. Each DB &10 (LIDP) swallows the following LIA n
-F663 23        ; CLRA               BRK:
-F664 10
-F665 02 05     ; LIA 05             ERR5:
-F667 10
-F668 02 04     ; LIA 04             ERR4:
-F66A 10
-F66B 02 02     ; LIA 02             ERR2:
-F66D 10
-F66E 02 01     ; LIA 01             ERR1:
-F670 10 FA E2  ; LIDP FAE2  (ERRN)
-F673 52        ; STD
-F674 10 FA E3  ; LIDP FAE3  (ERRP)
-F677 84        ; LP 04
-F678 1B        ; EXBD
-F679 10 FA E1  ; LIDP FAE1  (ROMF)
-F67C 57        ; LDD
-F67D 67 00     ; CPIA 00
-F67F 38 4F     ; JRZP NOROM
-F681 10 FA E2  ; LIDP FAE2  (ERRN)
-F684 57        ; LDD
-F685 67 00     ; CPIA 00
-F687 38 1E     ; JRZP BROM
+F66F 23        ; CLRA               BRK:
+F670 10
+F671 02 05     ; LIA 05             ERR5:
+F673 10
+F674 02 04     ; LIA 04             ERR4:
+F676 10
+F677 02 02     ; LIA 02             ERR2:
+F679 10
+F67A 02 01     ; LIA 01             ERR1:
+F67C 10 FA E2  ; LIDP FAE2  (ERRN)
+F67F 52        ; STD
+F680 10 FA E3  ; LIDP FAE3  (ERRP)
+F683 84        ; LP 04
+F684 1B        ; EXBD
+F685 10 FA E1  ; LIDP FAE1  (ROMF)
+F688 57        ; LDD
+F689 67 00     ; CPIA 00
+F68B 38 4F     ; JRZP NOROM
+F68D 10 FA E2  ; LIDP FAE2  (ERRN)
+F690 57        ; LDD
+F691 67 00     ; CPIA 00
+F693 38 1E     ; JRZP BROM
 ; Real ROM, error: back to the statement loop with C=1, error number in 34h, X in the line
-F689 01 01     ; LIJ 01
-F68B 10 FA E0  ; LIDP FAE0  (SAVR)
-F68E 57        ; LDD
-F68F 42        ; INCA
-F690 42        ; INCA
-F691 32        ; STR
-F692 10 FA 86  ; LIDP FA86  (BUF)
-F695 82        ; LP 02
-F696 00 59     ; LII 59
-F698 19        ; EXWD
-F699 10 FA E2  ; LIDP FAE2  (ERRN)
-F69C 57        ; LDD
-F69D B4        ; LP 34
-F69E DB        ; EXAM
-F69F 10 FA E3  ; LIDP FAE3  (ERRP)
-F6A2 84        ; LP 04
-F6A3 1A        ; MVBD
-F6A4 D0        ; SC
-F6A5 37        ; RTN
+F695 01 01     ; LIJ 01
+F697 10 FA E0  ; LIDP FAE0  (SAVR)
+F69A 57        ; LDD
+F69B 42        ; INCA
+F69C 42        ; INCA
+F69D 32        ; STR
+F69E 10 FA 86  ; LIDP FA86  (BUF)
+F6A1 82        ; LP 02
+F6A2 00 59     ; LII 59
+F6A4 19        ; EXWD
+F6A5 10 FA E2  ; LIDP FAE2  (ERRN)
+F6A8 57        ; LDD
+F6A9 B4        ; LP 34
+F6AA DB        ; EXAM
+F6AB 10 FA E3  ; LIDP FAE3  (ERRP)
+F6AE 84        ; LP 04
+F6AF 1A        ; MVBD
+F6B0 D0        ; SC
+F6B1 37        ; RTN
 ; Real ROM, BRK: the ROM's BREAK path (bank 0). FF58 = pcint2 position (shown line),
 ; X = after the CALL statement (where CONT goes on)
-F6A6 01 01     ; LIJ 01             BROM:
-F6A8 10 FA E0  ; LIDP FAE0  (SAVR)
-F6AB 57        ; LDD
-F6AC 74 04     ; ADIA 04
-F6AE 32        ; STR
-F6AF 10 FA 86  ; LIDP FA86  (BUF)
-F6B2 82        ; LP 02
-F6B3 00 59     ; LII 59
-F6B5 19        ; EXWD
-F6B6 10 FA E3  ; LIDP FAE3  (ERRP)
-F6B9 84        ; LP 04
-F6BA 1A        ; MVBD
-F6BB 10 FF 58  ; LIDP FF58  (CURPT)
-F6BE 84        ; LP 04
-F6BF 1B        ; EXBD
-F6C0 10 FF 2A  ; LIDP FF2A  (CALLPT)
-F6C3 84        ; LP 04
-F6C4 1A        ; MVBD
-F6C5 04        ; IX
-F6C6 02 08     ; LIA 08
-F6C8 10 3C 00  ; LIDP 3C00  (BANK)
-F6CB 52        ; STD
-F6CC 79 67 34  ; JP 6734  (ROMBRK)
+F6B2 01 01     ; LIJ 01             BROM:
+F6B4 10 FA E0  ; LIDP FAE0  (SAVR)
+F6B7 57        ; LDD
+F6B8 74 04     ; ADIA 04
+F6BA 32        ; STR
+F6BB 10 FA 86  ; LIDP FA86  (BUF)
+F6BE 82        ; LP 02
+F6BF 00 59     ; LII 59
+F6C1 19        ; EXWD
+F6C2 10 FA E3  ; LIDP FAE3  (ERRP)
+F6C5 84        ; LP 04
+F6C6 1A        ; MVBD
+F6C7 10 FF 58  ; LIDP FF58  (CURPT)
+F6CA 84        ; LP 04
+F6CB 1B        ; EXBD
+F6CC 10 FF 2A  ; LIDP FF2A  (CALLPT)
+F6CF 84        ; LP 04
+F6D0 1A        ; MVBD
+F6D1 04        ; IX
+F6D2 02 08     ; LIA 08
+F6D4 10 3C 00  ; LIDP 3C00  (BANK)
+F6D7 52        ; STD
+F6D8 79 67 34  ; JP 6734  (ROMBRK)
 ; Unknown ROM revision (the exits above would jump to wrong addresses): show the message on
 ; the LCD, wait for a key, return normally
-F6CF 8E        ; LP 0E              NOROM:
-F6D0 60 00     ; ANIM 00
-F6D2 78 F4 AC  ; CALL F4AC  (HCOS)
-F6D5 23        ; CLRA
-F6D6 80        ; LP 00
-F6D7 DB        ; EXAM
-F6D8 10 FA E2  ; LIDP FAE2  (ERRN)
-F6DB 57        ; LDD
-F6DC 67 00     ; CPIA 00
-F6DE 38 1A     ; JRZP NRB
-F6E0 02 92     ; LIA 92  (lo(MERR-1))
-F6E2 03 F7     ; LIB F7  (hi(MERR-1))
-F6E4 78 F7 0C  ; CALL F70C  (PSTR)
-F6E7 10 FA E2  ; LIDP FAE2  (ERRN)
-F6EA 57        ; LDD
-F6EB 74 30     ; ADIA 30
-F6ED 78 F5 AD  ; CALL F5AD  (PUTCH)
-F6F0 02 99     ; LIA 99  (lo(MIN-1))
-F6F2 03 F7     ; LIB F7  (hi(MIN-1))
-F6F4 78 F7 0C  ; CALL F70C  (PSTR)
-F6F7 2C 08     ; JRP NRL
-F6F9 02 9E     ; LIA 9E  (lo(MBRK-1)) NRB:
-F6FB 03 F7     ; LIB F7  (hi(MBRK-1))
-F6FD 78 F7 0C  ; CALL F70C  (PSTR)
-F700 78 F7 1B  ; CALL F71B  (FINDL) NRL:
-F703 78 F7 45  ; CALL F745  (PN16)
-F706 78 F6 27  ; CALL F627  (HSTO)
-F709 79 F6 54  ; JP F654  (EXIT)
+F6DB 8E        ; LP 0E              NOROM:
+F6DC 60 00     ; ANIM 00
+F6DE 78 F4 B8  ; CALL F4B8  (HCOS)
+F6E1 23        ; CLRA
+F6E2 80        ; LP 00
+F6E3 DB        ; EXAM
+F6E4 10 FA E2  ; LIDP FAE2  (ERRN)
+F6E7 57        ; LDD
+F6E8 67 00     ; CPIA 00
+F6EA 38 1A     ; JRZP NRB
+F6EC 02 9E     ; LIA 9E  (lo(MERR-1))
+F6EE 03 F7     ; LIB F7  (hi(MERR-1))
+F6F0 78 F7 18  ; CALL F718  (PSTR)
+F6F3 10 FA E2  ; LIDP FAE2  (ERRN)
+F6F6 57        ; LDD
+F6F7 74 30     ; ADIA 30
+F6F9 78 F5 B9  ; CALL F5B9  (PUTCH)
+F6FC 02 A5     ; LIA A5  (lo(MIN-1))
+F6FE 03 F7     ; LIB F7  (hi(MIN-1))
+F700 78 F7 18  ; CALL F718  (PSTR)
+F703 2C 08     ; JRP NRL
+F705 02 AA     ; LIA AA  (lo(MBRK-1)) NRB:
+F707 03 F7     ; LIB F7  (hi(MBRK-1))
+F709 78 F7 18  ; CALL F718  (PSTR)
+F70C 78 F7 27  ; CALL F727  (FINDL) NRL:
+F70F 78 F7 51  ; CALL F751  (PN16)
+F712 78 F6 33  ; CALL F633  (HSTO)
+F715 79 F6 60  ; JP F660  (EXIT)
 ; Text from Y+1 up to a 0 byte
-F70C 78 F4 D5  ; CALL F4D5  (SETY)  PSTR:
-F70F 06        ; IY                 PS1:
-F710 57        ; LDD
-F711 67 00     ; CPIA 00
-F713 38 06     ; JRZP PS2
-F715 78 F5 AD  ; CALL F5AD  (PUTCH)
-F718 2D 0A     ; JRM PS1
-F71A 37        ; RTN                PS2:
+F718 78 F4 E1  ; CALL F4E1  (SETY)  PSTR:
+F71B 06        ; IY                 PS1:
+F71C 57        ; LDD
+F71D 67 00     ; CPIA 00
+F71F 38 06     ; JRZP PS2
+F721 78 F5 B9  ; CALL F5B9  (PUTCH)
+F724 2D 0A     ; JRM PS1
+F726 37        ; RTN                PS2:
 ; NUM = number of the line that holds ERRP (the ROM finds the line the same way)
-F71B 94        ; LP 14              FINDL:
-F71C 60 00     ; ANIM 00
-F71E 95        ; LP 15
-F71F 60 00     ; ANIM 00
-F721 10 FF 01  ; LIDP FF01  (PSTART)
-F724 84        ; LP 04
-F725 1A        ; MVBD
-F726 24        ; IXL                FL1:
-F727 42        ; INCA
-F728 38 1B     ; JRZP FLX
-F72A 43        ; DECA
-F72B 95        ; LP 15
-F72C DB        ; EXAM
-F72D 24        ; IXL
-F72E 94        ; LP 14
-F72F DB        ; EXAM
-F730 24        ; IXL
-F731 03 00     ; LIB 00
-F733 84        ; LP 04
-F734 14        ; ADB
-F735 04        ; IX
-F736 82        ; LP 02
-F737 13 04     ; LIQ 04
-F739 0A        ; MVB
-F73A 05        ; DX
-F73B 10 FA E3  ; LIDP FAE3  (ERRP)
-F73E 96        ; LP 16
-F73F 1A        ; MVBD
-F740 96        ; LP 16
-F741 15        ; SBB
-F742 2B 1D     ; JRNCM FL1
-F744 37        ; RTN                FLX:
+F727 94        ; LP 14              FINDL:
+F728 60 00     ; ANIM 00
+F72A 95        ; LP 15
+F72B 60 00     ; ANIM 00
+F72D 10 FF 01  ; LIDP FF01  (PSTART)
+F730 84        ; LP 04
+F731 1A        ; MVBD
+F732 24        ; IXL                FL1:
+F733 42        ; INCA
+F734 38 1B     ; JRZP FLX
+F736 43        ; DECA
+F737 95        ; LP 15
+F738 DB        ; EXAM
+F739 24        ; IXL
+F73A 94        ; LP 14
+F73B DB        ; EXAM
+F73C 24        ; IXL
+F73D 03 00     ; LIB 00
+F73F 84        ; LP 04
+F740 14        ; ADB
+F741 04        ; IX
+F742 82        ; LP 02
+F743 13 04     ; LIQ 04
+F745 0A        ; MVB
+F746 05        ; DX
+F747 10 FA E3  ; LIDP FAE3  (ERRP)
+F74A 96        ; LP 16
+F74B 1A        ; MVBD
+F74C 96        ; LP 16
+F74D 15        ; SBB
+F74E 2B 1D     ; JRNCM FL1
+F750 37        ; RTN                FLX:
 ; NUM in decimal without leading zeros
-F745 90        ; LP 10              PN16:
-F746 60 00     ; ANIM 00
-F748 02 8A     ; LIA 8A  (lo(P10T-1))
-F74A 03 F7     ; LIB F7  (hi(P10T-1))
-F74C 78 F4 D5  ; CALL F4D5  (SETY)
-F74F 02 03     ; LIA 03
-F751 34        ; PUSH
-F752 06        ; IY                 PN1:
-F753 57        ; LDD
-F754 96        ; LP 16
-F755 DB        ; EXAM
-F756 06        ; IY
-F757 57        ; LDD
-F758 97        ; LP 17
-F759 DB        ; EXAM
-F75A 02 2F     ; LIA 2F
-F75C 91        ; LP 11
-F75D DB        ; EXAM
-F75E 91        ; LP 11              PN2:
-F75F 70 01     ; ADIM 01
-F761 82        ; LP 02
-F762 13 16     ; LIQ 16  (DIV)
-F764 0A        ; MVB
-F765 94        ; LP 14
-F766 15        ; SBB
-F767 2B 0A     ; JRNCM PN2
-F769 82        ; LP 02
-F76A 13 16     ; LIQ 16  (DIV)
-F76C 0A        ; MVB
-F76D 94        ; LP 14
-F76E 14        ; ADB
-F76F 91        ; LP 11
-F770 59        ; LDM
-F771 67 30     ; CPIA 30
-F773 28 08     ; JRNZP PN3
-F775 90        ; LP 10
-F776 62 01     ; TSIM 01
-F778 38 09     ; JRZP PN4
-F77A 02 30     ; LIA 30
-F77C 90        ; LP 10              PN3:
-F77D 61 01     ; ORIM 01
-F77F 78 F5 AD  ; CALL F5AD  (PUTCH)
-F782 2F 31     ; LOOP PN1           PN4:
-F784 94        ; LP 14
-F785 59        ; LDM
-F786 74 30     ; ADIA 30
-F788 79 F5 AD  ; JP F5AD  (PUTCH)
+F751 90        ; LP 10              PN16:
+F752 60 00     ; ANIM 00
+F754 02 96     ; LIA 96  (lo(P10T-1))
+F756 03 F7     ; LIB F7  (hi(P10T-1))
+F758 78 F4 E1  ; CALL F4E1  (SETY)
+F75B 02 03     ; LIA 03
+F75D 34        ; PUSH
+F75E 06        ; IY                 PN1:
+F75F 57        ; LDD
+F760 96        ; LP 16
+F761 DB        ; EXAM
+F762 06        ; IY
+F763 57        ; LDD
+F764 97        ; LP 17
+F765 DB        ; EXAM
+F766 02 2F     ; LIA 2F
+F768 91        ; LP 11
+F769 DB        ; EXAM
+F76A 91        ; LP 11              PN2:
+F76B 70 01     ; ADIM 01
+F76D 82        ; LP 02
+F76E 13 16     ; LIQ 16  (DIV)
+F770 0A        ; MVB
+F771 94        ; LP 14
+F772 15        ; SBB
+F773 2B 0A     ; JRNCM PN2
+F775 82        ; LP 02
+F776 13 16     ; LIQ 16  (DIV)
+F778 0A        ; MVB
+F779 94        ; LP 14
+F77A 14        ; ADB
+F77B 91        ; LP 11
+F77C 59        ; LDM
+F77D 67 30     ; CPIA 30
+F77F 28 08     ; JRNZP PN3
+F781 90        ; LP 10
+F782 62 01     ; TSIM 01
+F784 38 09     ; JRZP PN4
+F786 02 30     ; LIA 30
+F788 90        ; LP 10              PN3:
+F789 61 01     ; ORIM 01
+F78B 78 F5 B9  ; CALL F5B9  (PUTCH)
+F78E 2F 31     ; LOOP PN1           PN4:
+F790 94        ; LP 14
+F791 59        ; LDM
+F792 74 30     ; ADIA 30
+F794 79 F5 B9  ; JP F5B9  (PUTCH)
 ; ==== tables ====
-F78B 10 27 E8 03 64 00 0A 00  ; P10T:
-F793 45 52 52 4F 52 20 00  ; MERR:
-F79A 20 49 4E 20 00  ; MIN:
-F79F 42 52 45 41 4B 20 49 4E 20 00  ; MBRK:
+F797 10 27 E8 03 64 00 0A 00  ; P10T:
+F79F 45 52 52 4F 52 20 00  ; MERR:
+F7A6 20 49 4E 20 00  ; MIN:
+F7AB 42 52 45 41 4B 20 49 4E 20 00  ; MBRK:
 ; Rows for LEFT$/RIGHT$ (same page as each other): pairs-1, Y low, Y high, flags. 30-byte runs are
 ; 15 pairs, 15-byte runs one byte + 7 pairs
-F7A9 0E FF 2F 00 06 2C 30 02 06 1D 30 02  ; RTAB:
-F7B5 06 6D 30 03 06 7C 30 03 0E 5E 30 01
-F7C1 FF
-F7C2 0E 3F 30 00 06 6C 30 02 06 5D 30 02  ; LTAB:
-F7CE 06 2D 30 03 06 3C 30 03 0E 1E 30 01
-F7DA FF
+F7B5 0E FF 2F 00 06 2C 30 02 06 1D 30 02  ; RTAB:
+F7C1 06 6D 30 03 06 7C 30 03 0E 5E 30 01
+F7CD FF
+F7CE 0E 3F 30 00 06 6C 30 02 06 5D 30 02  ; LTAB:
+F7DA 06 2D 30 03 06 3C 30 03 0E 1E 30 01
+F7E6 FF
 ; LCD RAM low byte (3000h + n) of each column 00-77h: 3000-301D, 302D-303B, 301E-302C ascending,
 ; 306C-305E, 307B-306D, 305D-3040 descending
 F900 00 01 02 03 04 05 06 07 08 09 0A 0B

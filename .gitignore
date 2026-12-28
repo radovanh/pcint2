@@ -2,3 +2,4 @@
 __pycache__/
 *.pyc
 tests/pc1403/build/
+.claude/
