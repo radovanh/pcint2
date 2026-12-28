@@ -16,6 +16,21 @@ PC-1245版は975バイトで、オリジナル版の976バイトより小さく�
 - キーの同時押し(`KEY`)
 - サブルーチン(`GOSUB`・`RETURN`)
 - 変数の値の表示(`PRINT`)と、6桁の得点の計算(`DMS`)
+- 0〜9は1桁で書け、負の数も書ける(`A=5`、`D=-1`)
+
+### 数の書き方の変更(2026年12月28日)
+
+数は、これまで必ず16進2桁で書く決まりでした。0〜9を1桁で書けるようにし、負の数も書けるようにしました。
+
+| これまでの書き方 | 新しい書き方 |
+|---|---|
+| `A=05` | `A=5` |
+| `A=A-01` | `A=A-1` |
+| `D=FF`(−1) | `D=-1` |
+
+これまでの書き方もそのまま使えます。数は今も16進なので、`A=10`は16です。`A=5:B=3`の`:`は省けません(`5B`と読まれます)。詳しくは、マニュアルの[数と変数](manual.md#数と変数)にあります。
+
+この変更で、PC-1245版とPC-1250版は、プログラムの上限が1バイト減りました(511バイトと463バイト)。
 
 ## サンプルプログラム
 
@@ -123,7 +138,7 @@ uv run python tools/asm61860.py <このリポジトリ>/pc1251/pcint2.asm pcint2
 
 ## English
 
-PC-Interpreter 2 is a fast machine-code interpreter for a BASIC-like game language on the SHARP PC-1245, PC-1250, PC-1251 and PC-1255 pocket computers. It is based on "PC-インタープリタ" by Fan_PC-1251 (PiO magazine, August 1986). It runs assignments and arithmetic about 2 to 3 times as fast as the original, and adds dot scrolling, overlay drawing with hit detection, simultaneous key reading, subroutines and a 6-digit score counter.
+PC-Interpreter 2 is a fast machine-code interpreter for a BASIC-like game language on the SHARP PC-1245, PC-1250, PC-1251 and PC-1255 pocket computers. It is based on "PC-インタープリタ" by Fan_PC-1251 (PiO magazine, August 1986). Numbers are hexadecimal; 0 to 9 can be written with one digit (`A=5`), and negative numbers are accepted (`D=-1`). It runs assignments and arithmetic about 2 to 3 times as fast as the original, and adds dot scrolling, overlay drawing with hit detection, simultaneous key reading, subroutines and a 6-digit score counter.
 
 The `pc1245x` folder has a version for a PC-1245 whose RAM has been expanded to 18 KB (`MEM` shows 17870). It has all the features and speed of the PC-1251/1255 version on the 16-character display, with room for 16,621 bytes of program. Do not use it on an unexpanded PC-1245: the program would overlap the interpreter and crash.
 
