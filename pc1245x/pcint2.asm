@@ -1,10 +1,10 @@
 COLS  EQU 80           ; 液晶の列数
       IF COLS - 80
-# title: PC-インタープリタ2 PC-1251・1255 1245 B
+# title: PC-インタープリタ2 PC-1251・1255 1240 B
 # model: 1251,1255
 # PiO 1986年8月号「PC-インタープリタ」(Fan_PC-1251氏作)をもとにしたpcint2の1251・1255版。
       ELSE
-# title: PC-インタープリタ2 PC-1245増設RAM版 1254 B
+# title: PC-インタープリタ2 PC-1245増設RAM版 1249 B
 # model: 1245x
 # PiO 1986年8月号「PC-インタープリタ」(Fan_PC-1251氏作)をもとにしたpcint2の、RAMを増設したPC-1245用の版。
       ENDIF
@@ -28,9 +28,9 @@ GSP   EQU &3C          ; GOSUBの段の数×2
 SLOTS EQU 11           ; 分岐先の記録数。末尾のCACHEと合わせる
 GSTK  EQU &3D          ; GOSUBの段(2バイト×5)
       IF COLS - 80
-      ORG &C0F3
+      ORG &C0F8
       ELSE
-      ORG &C0EA
+      ORG &C0EF
       ENDIF
 
 ; 分岐先、IFの右辺、WITH用。結果はACC、PはACC、XとDPは次の字。Aの値は返さない。
@@ -172,7 +172,7 @@ TABLE:
       DB   &89,hi(HCOM),lo(HCOM)
       DB   &C5,hi(HCLE),lo(HCLE)
       DB   &D6,hi(HSTO),lo(HSTO)
-      DB   &D4,hi(HEND),lo(HEND)
+      DB   &D4,hi(EXIT),lo(EXIT)
       DB   hi(WITH),lo(WITH)
 
 ; NEXT。カウンタが0なら更新せずに戻る。繰り返すときはXをFTOPから復元する。
@@ -305,7 +305,7 @@ MAIN: CAL  &11E0
 ; 行末　FFなら終わり。行番号を飛ばす
 NEOL: IXL
       INCA
-      JRZ  HEND
+      JRZ  EXIT
       IX
 
 ; 次の文へ。命令の処理がRTNで戻る所
@@ -359,10 +359,6 @@ TOK:  PTC  10,XQ1
       CPIA &DE
       JRZ  HRET
       JR   TABLE
-
-; END
-HEND: CALL SWAPV
-      JR   EXIT
 
 ; GRAD　カーソルのビット7を立てて、DEGと同じ処理へ
 HGRA: LP   CUR
@@ -486,12 +482,10 @@ WA2:  TEST 8
 CLOSE: RTN
 
 ; BRKで止める。止めた行の番号を1Eh・1Fhに書いてBASICへ戻る
-BRK:  CALL SWAPV
-
 ; 行番号の先頭を後ろへ探す
-BRK1: DXL
+BRK:  DXL
       CPIA &E0
-      JRC  BRK1
+      JRC  BRK
       LP   &1E
       MVBD
       IX
@@ -500,8 +494,9 @@ BRK1: DXL
       LIA  &30
       EXAM
 
-; スタックを、CALLに入ったときの位置に戻す
-EXIT: LIA  &58
+; END。エラーとBREAKもここから、変数を外へ戻し、CALLに入ったときのスタックの位置で終わる
+EXIT: CALL SWAPV
+      LIA  &58
       STR
       RTN
 
@@ -551,11 +546,9 @@ GO1:  LP   &1C
       SWP
       RC
       SL
-      EXAB
-      LDM
-      LP   3
+      EXAM
       ADM
-      LDM
+      EXAM
       ANIA &0E
       ADIA lo(CACHE)-1
       LP   6
@@ -596,7 +589,6 @@ ERR2: LIA  2
 ERR1: LIA  1
       LP   &14
       EXAM
-      CALL SWAPV
       CALL FIXC
       LIP  &58
       ADIM 1
@@ -749,11 +741,11 @@ PC1:  IXL
 ; Xを戻して呼び元へ。ROM側のRTNを利用する
 X1CR: JP   &1ACF
 
-; 下位桁にならなければ先頭の文字を確認。A〜Fは変数、1桁の数字はエラー
+; 下位桁にならなければ先頭の文字を確認。A〜Fは変数、数字は1桁の数
 QV:   DXL
       SBIA &51-VARS
       CPIA VARS
-      JRC  ERR1
+      JRC  ONE
       STP
       IX
 VALUE: LDM
@@ -829,7 +821,9 @@ SPEC: LDD
       JRZ  OPND
       CPIA &4B
       JRZ  FE
-      CPIA &12
+      SBIA &36
+      JRZ  NEG
+      CPIA &12+256-&36
       JPNZ ERR1
 
 ; 引用符で囲んだ1文字のコードを読む。閉じ引用符を飛ばし、FE末尾のIXで次の文字へ
@@ -840,7 +834,9 @@ FCHR: IXL
 ; [E]　定数01
 FE:   LIA  1
       IX
-      RTN
+
+; 項の位置にある「-」は、読み進めずに0を返す。続きは引き算になる
+NEG:  RTN
 
 ; 「;」で終われば、進んだカーソルを残す
 PRK:  LP   PCOL
@@ -935,13 +931,16 @@ SECOND: SBIA &40
       JRNC QV
       ADIA 10
 LOW:  ADM
-      IXL
 
-; 2桁の定数でもVTESTと同じ判定をその場で行い、添字の処理だけを共有
-NTEST: CPIA &31
-      LDM
-      JRZ  AX
-      RTN
+; 数の次の字は、変数と同じ所で調べる
+NTEST: IXL
+      JR   VTEST
+
+; 1桁の数。TMPの上位4ビットを下位へ移す
+ONE:  LDM
+      SWP
+      EXAM
+      JR   NTEST
 
 ; 関数KEY n　キーの行を1回だけ読む。80h未満はIA、80h以上はIBに出す
 FKEY: CALL OPND

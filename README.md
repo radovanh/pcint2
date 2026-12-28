@@ -6,7 +6,7 @@ SHARPのポケコンPC-1245・PC-1250・PC-1251・PC-1255で動く、ゲーム�
 
 **[ブラウザで実行](https://sc61box.github.io/?model=1251&load=https://raw.githubusercontent.com/woriguchi/pcint2/main/pc1251/fly.bas&run)** ・ [プログラミングマニュアル](manual.md) ・ [音付きの動画](videos/demo.mp4)
 
-PC-1245版は974バイトで、オリジナル版の976バイトより小さく、計算は約2倍速くなりました。そのうえで、画面全体のスクロール、背景を壊さない重ね描き、当たり判定、キーの同時押し、サブルーチン、得点の計算、数の表示を加えています。
+PC-1245版は975バイトで、オリジナル版の976バイトより小さく、計算は約2倍速くなりました。そのうえで、画面全体のスクロール、背景を壊さない重ね描き、当たり判定、キーの同時押し、サブルーチン、得点の計算、数の表示を加えています。
 
 ![スクロール、重ね描き、当たり判定の図、ゲームを書きやすくする命令、サイズと速さの比較](images/highlights.png)
 
@@ -64,9 +64,9 @@ SQUASH 45
 
 | | PC-1245版 | PC-1250版 | PC-1251/1255版 | 増設RAM版(PC-1245) |
 |---|---|---|---|---|
-| 番地 | C202〜C5CF | C202〜C5CF | C0F3〜C5CF | C0EA〜C5CF |
-| サイズ | 974バイト | 974バイト | 1,245バイト | 1,254バイト |
-| プログラムの上限 | 512バイト | 464バイト | 2,241バイト・8,385バイト | 16,616バイト(RAM 18KB) |
+| 番地 | C201〜C5CF | C201〜C5CF | C0F8〜C5CF | C0EF〜C5CF |
+| サイズ | 975バイト | 975バイト | 1,240バイト | 1,249バイト |
+| プログラムの上限 | 511バイト | 463バイト | 2,246バイト・8,390バイト | 16,621バイト(RAM 18KB) |
 | ソース | [pcint2.asm](pc1245/pcint2.asm) | [pcint2.asm](pc1250/pcint2.asm) | [pcint2.asm](pc1251/pcint2.asm) | [pcint2.asm](pc1245x/pcint2.asm) |
 | 番地・コード・命令を並べたダンプ | [pcint2.hex](pc1245/pcint2.hex) | [pcint2.hex](pc1250/pcint2.hex) | [pcint2.hex](pc1251/pcint2.hex) | [pcint2.hex](pc1245x/pcint2.hex) |
 | 番地とコードだけのダンプ(PGP Memory Dump) | [pcint2.dmp](pc1245/pcint2.dmp) | [pcint2.dmp](pc1250/pcint2.dmp) | [pcint2.dmp](pc1251/pcint2.dmp) | [pcint2.dmp](pc1245x/pcint2.dmp) |
@@ -125,6 +125,6 @@ uv run python tools/asm61860.py <このリポジトリ>/pc1251/pcint2.asm pcint2
 
 PC-Interpreter 2 is a fast machine-code interpreter for a BASIC-like game language on the SHARP PC-1245, PC-1250, PC-1251 and PC-1255 pocket computers. It is based on "PC-インタープリタ" by Fan_PC-1251 (PiO magazine, August 1986). It runs assignments and arithmetic about 2 to 3 times as fast as the original, and adds dot scrolling, overlay drawing with hit detection, simultaneous key reading, subroutines and a 6-digit score counter.
 
-The `pc1245x` folder has a version for a PC-1245 whose RAM has been expanded to 18 KB (`MEM` shows 17870). It has all the features and speed of the PC-1251/1255 version on the 16-character display, with room for 16,616 bytes of program. Do not use it on an unexpanded PC-1245: the program would overlap the interpreter and crash.
+The `pc1245x` folder has a version for a PC-1245 whose RAM has been expanded to 18 KB (`MEM` shows 17870). It has all the features and speed of the PC-1251/1255 version on the 16-character display, with room for 16,621 bytes of program. Do not use it on an unexpanded PC-1245: the program would overlap the interpreter and crash.
 
 The 実行 (Run) links in the table above start each game in the browser. The arrow keys work as 8, 2, 4 and 6 in these games; press Command+K on a Mac or Ctrl+K on Windows to switch them back. Assembly source, hex dumps, binaries and cassette audio (load with `CLOAD M`, then `CLOAD` the game and press `DEF` `A`) are included. The [manual](manual.md) is in Japanese. Released under the [MIT License](LICENSE).

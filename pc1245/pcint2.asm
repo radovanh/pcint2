@@ -2,14 +2,14 @@ FAST  EQU 1            ; 1ならNEXTも直接判定。0なら表に戻して1バ
 COLS  EQU 80           ; 液晶の列数。120にするとPC-1250用になる
       IF COLS - 120
       IF FAST
-# title: PC-インタープリタ2 PC-1245 974 B
+# title: PC-インタープリタ2 PC-1245 975 B
       ELSE
-# title: PC-インタープリタ2 PC-1245 プログラム513バイト版 973 B
+# title: PC-インタープリタ2 PC-1245 プログラム512バイト版 974 B
       ENDIF
 # model: 1245
 # PiO 1986年8月号「PC-インタープリタ」(Fan_PC-1251氏作)をもとにしたpcint2の1245版。
       ELSE
-# title: PC-インタープリタ2 PC-1250 974 B
+# title: PC-インタープリタ2 PC-1250 975 B
 # model: 1250
 # PiO 1986年8月号「PC-インタープリタ」(Fan_PC-1251氏作)をもとにしたpcint2の1250版。
       ENDIF
@@ -28,18 +28,7 @@ FTOP  EQU &3B          ; FORの戻る位置(2バイト)
 FCNT  EQU &3D          ; FORの残り回数
 GSP   EQU &3E          ; GOSUBの段の数×2
 GSTK  EQU &3F          ; GOSUB の戻り番地 2バイト×3段
-      ORG &C203-FAST
-
-; CALL n　カーソル(列で持つ)←5n
-HCAL: LDM
-      LP   CUR
-      EXAM
-      LDM
-      RC
-      SL
-      SL
-      ADM
-      RTN
+      ORG &C202-FAST
 
 ; CLEAR　外のRAMを0で埋め、変数と入れ替える
 HCLE: LIDP &C600
@@ -115,6 +104,15 @@ LIDONE:
       CALL EVAL
       JR   LI2
 
+HGRA: LP   CUR
+      ORIM &80
+
+; 描画先の列をIに置く。引数の式を評価している間も保持する。
+HDEG: CALL EVAL
+      LP   PCOL
+      EXAM
+      JR   DG0
+
 ; PRINT 文字列または2桁の16進数。& は項を読む処理で飛ばせる
 HPRI: LP   CUR
       LDM
@@ -182,7 +180,7 @@ TOK:
       DB   &D2,hi(HLET),lo(HLET)
       DB   &C5,hi(HCLE),lo(HCLE)
       DB   &D6,hi(HSTO),lo(HSTO)
-      DB   &D4,hi(HEND),lo(HEND)
+      DB   &D4,hi(EXIT),lo(EXIT)
       DB   &87,hi(HSQR),lo(HSQR)
       DB   hi(WITH),lo(WITH)
 
@@ -229,7 +227,7 @@ MAIN: CAL  &11E0
 ; 終端FFなら終了。行番号を飛ばす。
 NEOL: IXL
       INCA
-      JRZ  HEND
+      JRZ  EXIT
       IX
 
 ; 次の文へ。命令の処理がRTNで戻る所
@@ -257,18 +255,16 @@ LETV: SBIA &51-VARS
       EXAM
       LDD
       JR   NEXTD
-
-; END
-HEND: CALL CLOSE
-      JR   EXIT
-HGRA: LP   CUR
-      ORIM &80
-
-; 描画先の列をIに置く。引数の式を評価している間も保持する。
-HDEG: CALL EVAL
-      LP   PCOL
+; CALL n　カーソル(列で持つ)←5n
+HCAL: LDM
+      LP   CUR
       EXAM
-      JR   DG0
+      LDM
+      RC
+      SL
+      SL
+      ADM
+      RTN
 PRS:  IXL
       CPIA &12
       JRZ  HLET
@@ -395,7 +391,9 @@ OP5:  CPIA &99-&51
       JRZ  OPND
       CPIA &4B+256-&AF
       JRZ  FE
-      CPIA &12+256-&AF
+      SBIA &36+256-&AF
+      JRZ  NEG
+      CPIA &12+256-&36
       JRNZ ERR1
 
 ; "c　文字コード
@@ -406,7 +404,9 @@ FCHR: IXL
 ; [E]　定数01
 FE:   LIA  1
       IX
-      RTN
+
+; 項の位置にある「-」は、読み進めずに0を返す。続きは引き算になる
+NEG:  RTN
 
 ; 変数X・Y・Zを6桁の10進数として、2桁分を加算する。
 HDMS: LDM
@@ -416,12 +416,10 @@ HDMS: LDM
       RTN
 
 ; BRKで止める。止めた行の番号を1Eh・1Fhに書いてBASICへ戻る
-BRK:  CALL CLOSE
-
 ; E0h以上のバイトは行の頭だけにある。後ろへ探す
-BRK1: DXL
+BRK:  DXL
       CPIA &E0
-      JRC  BRK1
+      JRC  BRK
       LP   &1E
       MVBD
       IX
@@ -430,8 +428,9 @@ BRK1: DXL
       LIA  &30
       EXAM
 
-; 機械語を呼び出したときのスタック位置に戻す。
-EXIT: LIA  &58
+; END。エラーとBREAKもここから、変数を外へ戻し、機械語を呼び出したときのスタック位置で終わる
+EXIT: CALL CLOSE
+      LIA  &58
       STR
       RTN
 
@@ -460,14 +459,20 @@ XQ:   LP   4
       MVB
 HLET: RTN
 
-; 2文字目が16進数字でなければ1文字目に戻る。A〜Fは変数、1桁の数字はエラー1
+; 2文字目が16進数字でなければ1文字目に戻る。A〜Fは変数、数字は1桁の数
 QV:   DXL
       SBIA &51
-      JRC  ERR1
+      JRC  ONE
 
 ; 0〜25を内部RAMのA〜Zの位置に変換する
 VAR:  ADIA VARS
       STP
+      JR   VREAD
+
+; 1桁の数。TMPの上位4ビットを下位へ移し、変数と同じ後続判定に進む
+ONE:  LDM
+      SWP
+      EXAM
       JR   VREAD
 
 ; 左右が等しい場合。32,33,34,82,83,84に1Chを足すと4E,4F,50,9E,9F,A0。
@@ -519,7 +524,6 @@ ERR2: LIA  2
 ERR1: LIA  1
       LP   &14
       EXAM
-      CALL CLOSE
       CALL FIXC
       LIP  &58
       ADIM 1
