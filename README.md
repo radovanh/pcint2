@@ -10,7 +10,7 @@ SHARPのポケコンPC-1245・PC-1250・PC-1251・PC-1255で動く、ゲーム�
 
 **[ブラウザで実行](https://sc61box.github.io/?model=1251&load=https://raw.githubusercontent.com/woriguchi/pcint2/main/pc1251/fly.bas&run)** ・ [プログラミングマニュアル](manual.md) ・ [音付きの動画](videos/demo.mp4)
 
-PC-1245版は974バイトで、オリジナル版の976バイトより小さく、計算は約2倍速くなりました。そのうえで、画面全体のスクロール、背景を壊さない重ね描き、当たり判定、キーの同時押し、サブルーチン、得点の計算、数の表示を加えています。
+処理系のサイズは、PC-1245版が975バイト、PC-1251/1255版が1,240バイトです。PC-1245版は、オリジナル版の976バイトより小さく、計算は約2倍速くなりました。そのうえで、画面全体のスクロール、背景を壊さない重ね描き、当たり判定、キーの同時押し、サブルーチン、得点の計算、数の表示を加えています。
 
 ![スクロール、重ね描き、当たり判定の図、ゲームを書きやすくする命令、サイズと速さの比較](images/highlights.png)
 
@@ -20,6 +20,45 @@ PC-1245版は974バイトで、オリジナル版の976バイトより小さく�
 - キーの同時押し(`KEY`)
 - サブルーチン(`GOSUB`・`RETURN`)
 - 変数の値の表示(`PRINT`)と、6桁の得点の計算(`DMS`)
+- 0〜9は1桁で書け、負の数も書ける(`A=5`、`D=-1`)
+
+### オリジナル版との比較
+
+オリジナル版は、PC-1245とPC-1251で同じマシン語を使います。
+
+| 項目 | オリジナル版 | PC-1245版 | PC-1251/1255版 | 増設RAM版(PC-1245) |
+|---|---:|---:|---:|---:|
+| **処理系のサイズ** | **976バイト** | **975バイト** | **1,240バイト** | **1,249バイト** |
+| オリジナル版との差 | | −1バイト | +264バイト | +273バイト |
+| プログラムの上限(PC-1245) | 510バイト | 511バイト | | 16,621バイト(RAM 18KB) |
+| プログラムの上限(PC-1251) | 2,510バイト | | 2,246バイト | |
+| プログラムの上限(PC-1255) | 8,654バイト | | 8,390バイト | |
+| `A=B`の時間 | 3.1ms | 1.4ms | 0.9ms | 0.9ms |
+| `A=A+01`の時間 | 4.8ms | 2.2ms | 1.6ms | 1.6ms |
+| 20行先への`GOTO`の時間 | 23.5ms | 2.8ms | 1.8ms | 1.8ms |
+| 1ドットのスクロール | なし | あり | あり | あり |
+| 重ね描きと当たり判定 | なし | あり | あり | あり |
+| キーの同時押し | なし | あり | あり | あり |
+| 6桁の得点の計算 | なし | あり | あり | あり |
+| サブルーチン | なし | 3段 | 5段 | 5段 |
+| `PRINT`で書けるもの | 文字列 | 文字列、16進2桁 | 文字列、16進2桁、10進3桁、文字コードの文字 | 文字列、16進2桁、10進3桁、文字コードの文字 |
+| マシン語の呼び出し(`COM$`) | あり | なし | あり | あり |
+
+PC-1250版のサイズと機能はPC-1245版と同じで、プログラムの上限は463バイトです。
+
+### 数の書き方の変更(2026年12月28日)
+
+数は、これまで必ず16進2桁で書く決まりでした。0〜9を1桁で書けるようにし、負の数も書けるようにしました。
+
+| これまでの書き方 | 新しい書き方 |
+|---|---|
+| `A=05` | `A=5` |
+| `A=A-01` | `A=A-1` |
+| `D=FF`(−1) | `D=-1` |
+
+これまでの書き方もそのまま使えます。数は今も16進なので、`A=10`は16です。`A=5:B=3`の`:`は省けません(`5B`と読まれます)。詳しくは、マニュアルの[数と変数](manual.md#数と変数)にあります。
+
+この変更で、PC-1245版とPC-1250版は、プログラムの上限が1バイト減りました(511バイトと463バイト)。
 
 ## サンプルプログラム
 
@@ -68,9 +107,9 @@ SQUASH 45
 
 | | PC-1245版 | PC-1250版 | PC-1251/1255版 | 増設RAM版(PC-1245) |
 |---|---|---|---|---|
-| 番地 | C202〜C5CF | C202〜C5CF | C0F3〜C5CF | C0EA〜C5CF |
-| サイズ | 974バイト | 974バイト | 1,245バイト | 1,254バイト |
-| プログラムの上限 | 512バイト | 464バイト | 2,241バイト・8,385バイト | 16,616バイト(RAM 18KB) |
+| 番地 | C201〜C5CF | C201〜C5CF | C0F8〜C5CF | C0EF〜C5CF |
+| サイズ | 975バイト | 975バイト | 1,240バイト | 1,249バイト |
+| プログラムの上限 | 511バイト | 463バイト | 2,246バイト・8,390バイト | 16,621バイト(RAM 18KB) |
 | ソース | [pcint2.asm](pc1245/pcint2.asm) | [pcint2.asm](pc1250/pcint2.asm) | [pcint2.asm](pc1251/pcint2.asm) | [pcint2.asm](pc1245x/pcint2.asm) |
 | 番地・コード・命令を並べたダンプ | [pcint2.hex](pc1245/pcint2.hex) | [pcint2.hex](pc1250/pcint2.hex) | [pcint2.hex](pc1251/pcint2.hex) | [pcint2.hex](pc1245x/pcint2.hex) |
 | 番地とコードだけのダンプ(PGP Memory Dump) | [pcint2.dmp](pc1245/pcint2.dmp) | [pcint2.dmp](pc1250/pcint2.dmp) | [pcint2.dmp](pc1251/pcint2.dmp) | [pcint2.dmp](pc1245x/pcint2.dmp) |
@@ -137,7 +176,7 @@ PC-Interpreter 2 is an interpreter for a BASIC-like game language that runs on t
 
 **[Run in the browser](https://sc61box.github.io/?model=1251&load=https://raw.githubusercontent.com/woriguchi/pcint2/main/pc1251/fly.bas&run)** · [Programming manual](manual.md) (Japanese) · [Video with sound](videos/demo.mp4)
 
-The PC-1245 version is 974 bytes, smaller than the 976 bytes of the original, and calculates about twice as fast. On top of that it adds whole-screen scrolling, overlay drawing that does not destroy the background, hit detection, simultaneous key reading, subroutines, score calculation and number display.
+The interpreter is 975 bytes in the PC-1245 version and 1,240 bytes in the PC-1251/1255 version. The PC-1245 version is smaller than the 976 bytes of the original and calculates about twice as fast. On top of that it adds whole-screen scrolling, overlay drawing that does not destroy the background, hit detection, simultaneous key reading, subroutines, score calculation and number display.
 
 ![Diagram of scrolling, overlay drawing and hit detection, the commands that make games easier to write, and a comparison of size and speed (text in Japanese)](images/highlights.png)
 
@@ -147,6 +186,45 @@ The PC-1245 version is 974 bytes, smaller than the 976 bytes of the original, an
 - Simultaneous key reading (`KEY`)
 - Subroutines (`GOSUB`, `RETURN`)
 - Display of variable values (`PRINT`) and calculation of 6-digit scores (`DMS`)
+- 0 to 9 can be written with one digit, and negative numbers can be written (`A=5`, `D=-1`)
+
+#### Comparison with the original
+
+The original uses the same machine code on the PC-1245 and the PC-1251.
+
+| Item | Original | PC-1245 version | PC-1251/1255 version | Expanded-RAM version (PC-1245) |
+|---|---:|---:|---:|---:|
+| **Interpreter size** | **976 bytes** | **975 bytes** | **1,240 bytes** | **1,249 bytes** |
+| Difference from the original | | −1 byte | +264 bytes | +273 bytes |
+| Program size limit (PC-1245) | 510 bytes | 511 bytes | | 16,621 bytes (18 KB RAM) |
+| Program size limit (PC-1251) | 2,510 bytes | | 2,246 bytes | |
+| Program size limit (PC-1255) | 8,654 bytes | | 8,390 bytes | |
+| Time for `A=B` | 3.1 ms | 1.4 ms | 0.9 ms | 0.9 ms |
+| Time for `A=A+01` | 4.8 ms | 2.2 ms | 1.6 ms | 1.6 ms |
+| Time for a `GOTO` to a line 20 lines ahead | 23.5 ms | 2.8 ms | 1.8 ms | 1.8 ms |
+| 1-dot scrolling | No | Yes | Yes | Yes |
+| Overlay drawing and hit detection | No | Yes | Yes | Yes |
+| Simultaneous key reading | No | Yes | Yes | Yes |
+| 6-digit score calculation | No | Yes | Yes | Yes |
+| Subroutines | No | 3 levels | 5 levels | 5 levels |
+| What `PRINT` can write | Strings | Strings, 2 hex digits | Strings, 2 hex digits, 3 decimal digits, characters by code | Strings, 2 hex digits, 3 decimal digits, characters by code |
+| Machine-code calls (`COM$`) | Yes | No | Yes | Yes |
+
+The PC-1250 version has the same size and features as the PC-1245 version; its program size limit is 463 bytes.
+
+#### Change in how numbers are written (December 28, 2026)
+
+Until now, numbers always had to be written with two hex digits. Now 0 to 9 can be written with one digit, and negative numbers can be written too.
+
+| Old notation | New notation |
+|---|---|
+| `A=05` | `A=5` |
+| `A=A-01` | `A=A-1` |
+| `D=FF` (−1) | `D=-1` |
+
+The old notation still works as before. Numbers are still hexadecimal, so `A=10` is 16. The `:` in `A=5:B=3` cannot be left out (it would be read as `5B`). For details, see [Numbers and variables](manual.md#数と変数) in the manual (Japanese).
+
+With this change, the program size limit of the PC-1245 and PC-1250 versions went down by 1 byte (to 511 and 463 bytes).
 
 ### Sample programs
 
@@ -195,9 +273,9 @@ SQUASH 45
 
 | | PC-1245 version | PC-1250 version | PC-1251/1255 version | Expanded-RAM version (PC-1245) |
 |---|---|---|---|---|
-| Address range | C202–C5CF | C202–C5CF | C0F3–C5CF | C0EA–C5CF |
-| Size | 974 bytes | 974 bytes | 1,245 bytes | 1,254 bytes |
-| Program size limit | 512 bytes | 464 bytes | 2,241 bytes / 8,385 bytes | 16,616 bytes (18 KB RAM) |
+| Address range | C201–C5CF | C201–C5CF | C0F8–C5CF | C0EF–C5CF |
+| Size | 975 bytes | 975 bytes | 1,240 bytes | 1,249 bytes |
+| Program size limit | 511 bytes | 463 bytes | 2,246 bytes / 8,390 bytes | 16,621 bytes (18 KB RAM) |
 | Source | [pcint2.asm](pc1245/pcint2.asm) | [pcint2.asm](pc1250/pcint2.asm) | [pcint2.asm](pc1251/pcint2.asm) | [pcint2.asm](pc1245x/pcint2.asm) |
 | Dump listing addresses, code and instructions | [pcint2.hex](pc1245/pcint2.hex) | [pcint2.hex](pc1250/pcint2.hex) | [pcint2.hex](pc1251/pcint2.hex) | [pcint2.hex](pc1245x/pcint2.hex) |
 | Dump of addresses and code only (PGP Memory Dump) | [pcint2.dmp](pc1245/pcint2.dmp) | [pcint2.dmp](pc1250/pcint2.dmp) | [pcint2.dmp](pc1251/pcint2.dmp) | [pcint2.dmp](pc1245x/pcint2.dmp) |

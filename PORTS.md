@@ -84,5 +84,4 @@ random-key run of every sample.
 (c) 2026 Radovan Hrebicek.
 
 The ports were made from upstream's PC-1251 version of 2026-12-25. One-digit
-numbers and the leading minus were added from upstream's 347009d (2026-12-28); the original
-versions in this fork do not have them yet.
+numbers and the leading minus were added from upstream's 347009d (2026-12-28).
